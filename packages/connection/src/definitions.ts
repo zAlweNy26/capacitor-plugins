@@ -11,8 +11,36 @@ export interface SimData {
   state: SimState
 }
 
+/**
+ * Possible network connection types.
+ */
+export type ConnectionType = 'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'wifi' | 'wimax' | 'other' | 'unknown'
+
+/**
+ * Possible effective connection types, based on the observed network quality.
+ */
+export type EffectiveConnectionType = 'slow-2g' | '2g' | '3g' | '4g'
+
+export interface NetworkData {
+  /** Whether the browser reports a network connection. */
+  online: boolean
+  /** The reported network connection type. */
+  type: ConnectionType
+  /** The estimated effective connection type. */
+  effectiveType?: EffectiveConnectionType
+  /** The estimated downstream bandwidth in Mbps. */
+  downlink?: number
+  /** The estimated round-trip time in milliseconds. */
+  rtt?: number
+  /** Whether the user has requested reduced data usage. */
+  saveData?: boolean
+}
+
 export interface ConnectionListenerResult {
+  /** SIM card information. Empty on platforms without SIM access. */
   sims: Array<SimData>
+  /** Network connection information. */
+  network?: NetworkData
 }
 
 export interface PermissionStatus {

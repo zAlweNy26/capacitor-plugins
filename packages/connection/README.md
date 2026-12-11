@@ -4,7 +4,7 @@ Get access to every info about the device connection and SIM cards!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `Not supported`
+Supported Browsers: `All (network details limited to Chromium-based)`
 
 ## Install
 
@@ -21,17 +21,18 @@ npx cap sync
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
-| getInfos           | ✅      | ❌  | ❌  |
-| checkPermissions   | ✅      | ❌  | ❌  |
-| requestPermissions | ✅      | ❌  | ❌  |
-| addListener        | ✅      | ❌  | ❌  |
-| removeAllListeners | ✅      | ❌  | ❌  |
+| getInfos           | ✅      | ❌  | ✅  |
+| checkPermissions   | ✅      | ❌  | ✅  |
+| requestPermissions | ✅      | ❌  | ✅  |
+| addListener        | ✅      | ❌  | ✅  |
+| removeAllListeners | ✅      | ❌  | ✅  |
 
 ## Supported properties
 
-| Property   | Android | iOS | Web |
-| :--------- | :------ | :-- | :-- |
-| **`sims`** | ✅      | ❌  | ❌  |
+| Property      | Android | iOS | Web |
+| :------------ | :------ | :-- | :-- |
+| **`sims`**    | ✅      | ❌  | ❌  |
+| **`network`** | ❌      | ❌  | ✅  |
 
 ## API
 
@@ -52,9 +53,10 @@ Represents the ConnectionPlugin interface.
 
 #### ConnectionListenerResult
 
-| Prop       | Type                                                     |
-| ---------- | -------------------------------------------------------- |
-| **`sims`** | <code>Array&lt;<a href="#simdata">SimData</a>&gt;</code> |
+| Prop          | Type                                                     | Description                                                  |
+| ------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
+| **`sims`**    | <code>Array&lt;<a href="#simdata">SimData</a>&gt;</code> | SIM card information. Empty on platforms without SIM access. |
+| **`network`** | <code><a href="#networkdata">NetworkData</a></code>      | Network connection information.                              |
 
 
 #### SimData
@@ -62,6 +64,18 @@ Represents the ConnectionPlugin interface.
 | Prop        | Type                                          |
 | ----------- | --------------------------------------------- |
 | **`state`** | <code><a href="#simstate">SimState</a></code> |
+
+
+#### NetworkData
+
+| Prop                | Type                                                                        | Description                                        |
+| ------------------- | --------------------------------------------------------------------------- | -------------------------------------------------- |
+| **`online`**        | <code>boolean</code>                                                        | Whether the browser reports a network connection.  |
+| **`type`**          | <code><a href="#connectiontype">ConnectionType</a></code>                   | The reported network connection type.              |
+| **`effectiveType`** | <code><a href="#effectiveconnectiontype">EffectiveConnectionType</a></code> | The estimated effective connection type.           |
+| **`downlink`**      | <code>number</code>                                                         | The estimated downstream bandwidth in Mbps.        |
+| **`rtt`**           | <code>number</code>                                                         | The estimated round-trip time in milliseconds.     |
+| **`saveData`**      | <code>boolean</code>                                                        | Whether the user has requested reduced data usage. |
 
 
 #### PermissionStatus
@@ -85,6 +99,20 @@ Represents the ConnectionPlugin interface.
 #### SimState
 
 <code>(typeof SimStates)[number]</code>
+
+
+#### ConnectionType
+
+Possible network connection types.
+
+<code>'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'wifi' | 'wimax' | 'other' | 'unknown'</code>
+
+
+#### EffectiveConnectionType
+
+Possible effective connection types, based on the observed network quality.
+
+<code>'slow-2g' | '2g' | '3g' | '4g'</code>
 
 
 #### PermissionState
