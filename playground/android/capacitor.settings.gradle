@@ -10,3 +10,6 @@ project(':danyalwe-capacitor-sensors').projectDir = new File('../../packages/sen
 
 include ':danyalwe-capacitor-systeminfo'
 project(':danyalwe-capacitor-systeminfo').projectDir = new File('../../packages/systeminfo/android')
+
+include ':danyalwe-capacitor-connection'
+project(':danyalwe-capacitor-connection').projectDir = new File('../../packages/connection/android')

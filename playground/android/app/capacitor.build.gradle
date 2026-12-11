@@ -12,6 +12,7 @@ dependencies {
     implementation project(':danyalwe-capacitor-battery')
     implementation project(':danyalwe-capacitor-sensors')
     implementation project(':danyalwe-capacitor-systeminfo')
+    implementation project(':danyalwe-capacitor-connection')
 
 }
 
