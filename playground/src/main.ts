@@ -2,6 +2,7 @@ import type { BatteryData } from '@danyalwe/capacitor-battery'
 import type { SensorResult, SensorType } from '@danyalwe/capacitor-sensors'
 import type { RuntimeInfo } from '@danyalwe/capacitor-systeminfo'
 import { Battery } from '@danyalwe/capacitor-battery'
+import { Connection } from '@danyalwe/capacitor-connection'
 import { Sensors } from '@danyalwe/capacitor-sensors'
 import { SystemInfo } from '@danyalwe/capacitor-systeminfo'
 
@@ -70,10 +71,10 @@ async function testSensors(): Promise<void> {
   catch (e) { renderError(m('start/listen/stop'), e) }
 
   try {
-    await Sensors.requestPermissions({ type: testSensor })
-    render(m(`requestPermissions({ type: '${testSensor}' })`), 'Done')
+    await Sensors.requestPermissions()
+    render(m('requestPermissions()'), 'Done')
   }
-  catch (e) { renderError(m(`requestPermissions({ type: '${testSensor}' })`), e) }
+  catch (e) { renderError(m('requestPermissions()'), e) }
 }
 
 // ── Battery ──────────────────────────────────────────────────
@@ -136,6 +137,41 @@ async function testSystemInfo(): Promise<void> {
   }
 }
 
+// ── Connection ───────────────────────────────────────────────
+
+async function testConnection(): Promise<void> {
+  const m = (name: string): HTMLElement => methodBlock('connection', name)
+
+  try {
+    const info = await Connection.getInfos()
+    render(m('getInfos()'), info)
+  }
+  catch (e) { renderError(m('getInfos()'), e) }
+
+  try {
+    const perms = await Connection.checkPermissions()
+    render(m('checkPermissions()'), perms)
+  }
+  catch (e) { renderError(m('checkPermissions()'), e) }
+
+  try {
+    const perms = await Connection.requestPermissions()
+    render(m('requestPermissions()'), perms)
+  }
+  catch (e) { renderError(m('requestPermissions()'), e) }
+
+  try {
+    await Connection.start()
+    render(m('start()'), 'Started — change your connection to see updates')
+
+    await Connection.addListener('connectionChange', (event) => {
+      render(m('connectionChange event'), event)
+    })
+    render(m("addListener('connectionChange')"), 'Listening')
+  }
+  catch (e) { renderError(m('start/listen'), e) }
+}
+
 // ── Run all ──────────────────────────────────────────────────
 
-Promise.all([testSensors(), testBattery(), testSystemInfo()])
+Promise.all([testSensors(), testBattery(), testSystemInfo(), testConnection()])

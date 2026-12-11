@@ -1,13 +1,10 @@
 import type { PermissionState, PluginListenerHandle } from '@capacitor/core'
 
 /**
- * Interface representing the permission status for various web sensors.
+ * Interface representing the permission status for the sensors.
  */
-export interface PermissionStatus {
-  'accelerometer': PermissionState
-  'ambient-light-sensor': PermissionState
-  'gyroscope': PermissionState
-  'magnetometer': PermissionState
+export interface SensorsPermissionStatus {
+  sensors: PermissionState
 }
 
 /**
@@ -150,13 +147,12 @@ export interface SensorsPlugin {
    * Checks the permissions for the given sensor.
    * @returns A Promise that resolves to the permission status.
    */
-  checkPermissions: () => Promise<PermissionStatus>
+  checkPermissions: () => Promise<SensorsPermissionStatus>
   /**
-   * Requests permission to use the given sensor.
-   * @param sensor The sensor to request permission for.
+   * Requests permission to use the sensors.
    * @returns A Promise that resolves to the permission status.
    */
-  requestPermissions: (sensor: SensorOptions) => Promise<PermissionStatus>
+  requestPermissions: () => Promise<SensorsPermissionStatus>
   /**
    * Starts the given sensor.
    * @param sensor The sensor to start.
