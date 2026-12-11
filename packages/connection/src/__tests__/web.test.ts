@@ -70,16 +70,45 @@ describe('connection web', () => {
     })
   })
 
+  it('starts and stops listening for network changes', async () => {
+    const addEventListener = vi.fn()
+    const removeEventListener = vi.fn()
+    const connectionAddEventListener = vi.fn()
+    const connectionRemoveEventListener = vi.fn()
+
+    vi.stubGlobal('addEventListener', addEventListener)
+    vi.stubGlobal('removeEventListener', removeEventListener)
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      connection: {
+        addEventListener: connectionAddEventListener,
+        removeEventListener: connectionRemoveEventListener,
+      },
+    })
+
+    const plugin = new ConnectionWeb()
+
+    await plugin.start()
+
+    expect(addEventListener).toHaveBeenCalledWith('online', expect.any(Function))
+    expect(addEventListener).toHaveBeenCalledWith('offline', expect.any(Function))
+    expect(connectionAddEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+
+    await plugin.stop()
+
+    expect(removeEventListener).toHaveBeenCalledWith('online', expect.any(Function))
+    expect(removeEventListener).toHaveBeenCalledWith('offline', expect.any(Function))
+    expect(connectionRemoveEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+  })
+
   it('reports permissions as granted', async () => {
     const plugin = new ConnectionWeb()
 
     await expect(plugin.checkPermissions()).resolves.toEqual({
-      connectionAboveOreo: 'granted',
-      connectionUnderOreo: 'granted',
+      connection: 'granted',
     })
     await expect(plugin.requestPermissions()).resolves.toEqual({
-      connectionAboveOreo: 'granted',
-      connectionUnderOreo: 'granted',
+      connection: 'granted',
     })
   })
 })

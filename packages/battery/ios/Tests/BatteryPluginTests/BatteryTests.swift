@@ -2,14 +2,12 @@ import XCTest
 @testable import BatteryPlugin
 
 class BatteryTests: XCTestCase {
-    func testEcho() {
-        // This is an example of a functional test case for a plugin.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-
+    func testGetInfos() {
         let implementation = Battery()
-        let value = "Hello, World!"
-        let result = implementation.echo(value)
+        let infos = implementation.getInfos()
 
-        XCTAssertEqual(value, result)
+        XCTAssertEqual(infos["totalCapacity"] as? Int, 0)
+        XCTAssertEqual(infos["technology"] as? String, "")
+        XCTAssertEqual(infos["hasBattery"] as? Bool, false)
     }
 }

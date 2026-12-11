@@ -22,6 +22,8 @@ npx cap sync
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
 | getInfos           | ✅      | ❌  | ✅  |
+| start              | ✅      | ❌  | ✅  |
+| stop               | ✅      | ❌  | ✅  |
 | checkPermissions   | ✅      | ❌  | ✅  |
 | requestPermissions | ✅      | ❌  | ✅  |
 | addListener        | ✅      | ❌  | ✅  |
@@ -51,7 +53,7 @@ Represents the ConnectionPlugin interface.
 ### Interfaces
 
 
-#### ConnectionListenerResult
+#### ConnectionData
 
 | Prop          | Type                                                     | Description                                                  |
 | ------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
@@ -146,10 +148,9 @@ Represents the ConnectionPlugin interface.
 
 #### PermissionStatus
 
-| Prop                      | Type                                                        |
-| ------------------------- | ----------------------------------------------------------- |
-| **`connectionAboveOreo`** | <code><a href="#permissionstate">PermissionState</a></code> |
-| **`connectionUnderOreo`** | <code><a href="#permissionstate">PermissionState</a></code> |
+| Prop             | Type                                                        |
+| ---------------- | ----------------------------------------------------------- |
+| **`connection`** | <code><a href="#permissionstate">PermissionState</a></code> |
 
 
 #### PluginListenerHandle

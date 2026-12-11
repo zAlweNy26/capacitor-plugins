@@ -2,11 +2,17 @@ import XCTest
 @testable import ConnectionPlugin
 
 class ConnectionTests: XCTestCase {
-    func testEcho() {
+    func testGetInfos() {
         let implementation = Connection()
-        let value = "Hello, World!"
-        let result = implementation.echo(value)
+        let infos = implementation.getInfos()
 
-        XCTAssertEqual(value, result)
+        XCTAssertEqual((infos["sims"] as? [Any])?.count, 0)
+    }
+
+    func testGetPermissions() {
+        let implementation = Connection()
+        let permissions = implementation.getPermissions()
+
+        XCTAssertEqual(permissions["connection"] as? String, "granted")
     }
 }

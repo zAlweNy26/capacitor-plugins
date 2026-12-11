@@ -1,4 +1,4 @@
-import type { PermissionStatus, SensorData, SensorDelay, SensorOptions, SensorResult, SensorsPlugin, SensorType } from './definitions'
+import type { SensorData, SensorDelay, SensorOptions, SensorResult, SensorsPermissionStatus, SensorsPlugin, SensorType } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 import { SensorTypes } from './definitions'
@@ -21,6 +21,8 @@ const webSensorFrequency: Record<SensorDelay, number> = {
   UI: 30,
   NORMAL: 60,
 }
+
+type WebPermissionName = 'accelerometer' | 'ambient-light-sensor' | 'gyroscope' | 'magnetometer'
 
 const webNeededPerms = {
   ABSOLUTE_ORIENTATION: ['accelerometer', 'gyroscope', 'magnetometer'],
@@ -46,7 +48,7 @@ const webNeededPerms = {
   STATIONARY_DETECTOR: [],
   STEP_COUNTER: [],
   STEP_DETECTOR: [],
-} satisfies Record<SensorType, (keyof PermissionStatus)[]>
+} satisfies Record<SensorType, WebPermissionName[]>
 
 function getWindowProperty(type: SensorType): keyof typeof webSupportedSensors {
   return Object.entries(webSupportedSensors).find(
@@ -121,38 +123,23 @@ export class SensorsWeb extends WebPlugin implements SensorsPlugin {
     this.notifyListeners(eventName, data, true)
   }
 
-  async checkPermissions(): Promise<PermissionStatus> {
+  async checkPermissions(): Promise<SensorsPermissionStatus> {
     if (typeof navigator === 'undefined' || !navigator.permissions)
       throw this.unavailable('Permissions API not available in this browser.')
 
-    const allPerms = ([] as (keyof PermissionStatus)[]).concat(...Object.values(webNeededPerms))
+    const allPerms = ([] as WebPermissionName[]).concat(...Object.values(webNeededPerms))
     const uniquePerms = Array.from(new Set(allPerms))
     const permission = await Promise.all(
       uniquePerms.map(p => navigator.permissions.query({ name: p as PermissionName })),
     )
 
-    return permission.reduce((p, c) => {
-      return {
-        ...p,
-        [c.name]: c.state,
-      }
-    }, {} as PermissionStatus)
+    if (permission.some(p => p.state === 'denied')) return { sensors: 'denied' }
+    if (permission.every(p => p.state === 'granted')) return { sensors: 'granted' }
+    return { sensors: 'prompt' }
   }
 
-  async requestPermissions(options: { type: SensorType }): Promise<PermissionStatus> {
-    if (typeof navigator === 'undefined' || !navigator.permissions)
-      throw this.unavailable('Permissions API not available in this browser.')
-
-    const permission = await Promise.all(
-      webNeededPerms[options.type].map(p => navigator.permissions.query({ name: p as PermissionName })),
-    )
-
-    return permission.reduce((p, c) => {
-      return {
-        ...p,
-        [c.name]: c.state,
-      }
-    }, {} as PermissionStatus)
+  async requestPermissions(): Promise<SensorsPermissionStatus> {
+    return this.checkPermissions()
   }
 
   async start(options: { type: SensorType }): Promise<void> {

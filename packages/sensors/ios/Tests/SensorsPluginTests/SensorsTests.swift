@@ -2,14 +2,17 @@ import XCTest
 @testable import SensorsPlugin
 
 class SensorsTests: XCTestCase {
-    func testEcho() {
-        // This is an example of a functional test case for a plugin.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-
+    func testGetAvailableSensors() {
         let implementation = Sensors()
-        let value = "Hello, World!"
-        let result = implementation.echo(value)
+        let result = implementation.getAvailableSensors()
 
-        XCTAssertEqual(value, result)
+        XCTAssertEqual((result["sensors"] as? [Any])?.count, 0)
+    }
+
+    func testGetPermissions() {
+        let implementation = Sensors()
+        let permissions = implementation.getPermissions()
+
+        XCTAssertEqual(permissions["sensors"] as? String, "granted")
     }
 }

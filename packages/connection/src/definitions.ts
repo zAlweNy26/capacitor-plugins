@@ -159,7 +159,7 @@ export interface NetworkData {
   traffic?: TrafficData
 }
 
-export interface ConnectionListenerResult {
+export interface ConnectionData {
   /** SIM card information. Empty on platforms without SIM access. */
   sims: Array<SimData>
   /** Network connection information. */
@@ -167,17 +167,26 @@ export interface ConnectionListenerResult {
 }
 
 export interface PermissionStatus {
-  connectionAboveOreo: PermissionState
-  connectionUnderOreo: PermissionState
+  connection: PermissionState
 }
 
 /** Represents the ConnectionPlugin interface. */
 export interface ConnectionPlugin {
   /**
    * Returns a Promise that resolves with an object containing connection information.
-   * @returns ConnectionListenerResult
+   * @returns ConnectionData
    */
-  getInfos: () => Promise<ConnectionListenerResult>
+  getInfos: () => Promise<ConnectionData>
+  /**
+   * Starts monitoring for connection changes.
+   * @returns A Promise that resolves when monitoring has started.
+   */
+  start: () => Promise<void>
+  /**
+   * Stops monitoring for connection changes.
+   * @returns A Promise that resolves when monitoring has stopped.
+   */
+  stop: () => Promise<void>
   /**
    * Checks the permissions for the connection data.
    * @returns A Promise that resolves to the permission status.
@@ -194,7 +203,7 @@ export interface ConnectionPlugin {
    * @param listenerFunc The function to call when the event is triggered.
    * @returns A Promise that resolves to a handle for the listener.
    */
-  addListener: (eventName: 'connectionChange', listenerFunc: (event: ConnectionListenerResult) => void) => Promise<PluginListenerHandle>
+  addListener: (eventName: 'connectionChange', listenerFunc: (event: ConnectionData) => void) => Promise<PluginListenerHandle>
   /**
    * Removes all listeners for the connection plugin.
    * @returns A Promise that resolves when all listeners have been removed.

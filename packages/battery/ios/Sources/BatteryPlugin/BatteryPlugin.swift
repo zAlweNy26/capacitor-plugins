@@ -10,14 +10,23 @@ public class BatteryPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "BatteryPlugin"
     public let jsName = "Battery"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "echo", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getInfos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]
     private let implementation = Battery()
 
-    @objc func echo(_ call: CAPPluginCall) {
-        let value = call.getString("value") ?? ""
-        call.resolve([
-            "value": implementation.echo(value)
-        ])
+    @objc func getInfos(_ call: CAPPluginCall) {
+        call.resolve(implementation.getInfos())
+    }
+
+    @objc func start(_ call: CAPPluginCall) {
+        implementation.start()
+        call.resolve()
+    }
+
+    @objc func stop(_ call: CAPPluginCall) {
+        implementation.stop()
+        call.resolve()
     }
 }

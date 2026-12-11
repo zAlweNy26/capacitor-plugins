@@ -7,8 +7,11 @@ import Foundation
 
     @objc public func getPermissions() -> [String: Any] {
         return [
-            "connectionAboveOreo": "granted",
-            "connectionUnderOreo": "granted"
+            "connection": "granted"
         ]
     }
+
+    @objc public func start() {}
+
+    @objc public func stop() {}
 }

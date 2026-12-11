@@ -2,14 +2,12 @@ import XCTest
 @testable import SystemInfoPlugin
 
 class SystemInfoTests: XCTestCase {
-    func testEcho() {
-        // This is an example of a functional test case for a plugin.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-
+    func testGetInfos() {
         let implementation = SystemInfo()
-        let value = "Hello, World!"
-        let result = implementation.echo(value)
+        let infos = implementation.getInfos()
 
-        XCTAssertEqual(value, result)
+        XCTAssertEqual(infos["osName"] as? String, "iOS")
+        XCTAssertEqual(infos["brandName"] as? String, "Apple")
+        XCTAssertEqual(infos["manufacturer"] as? String, "Apple")
     }
 }

@@ -1,5 +1,5 @@
 import type { PluginListenerHandle } from '@capacitor/core'
-import type { ConnectionListenerResult, ConnectionPlugin, ConnectionType, EffectiveConnectionType, NetworkData, PermissionStatus } from './definitions'
+import type { ConnectionData, ConnectionPlugin, ConnectionType, EffectiveConnectionType, NetworkData, PermissionStatus } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 
@@ -35,22 +35,28 @@ export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
     this.notifyListeners('connectionChange', this.getInfosSync())
   }
 
-  async getInfos(): Promise<ConnectionListenerResult> {
+  async getInfos(): Promise<ConnectionData> {
     return this.getInfosSync()
   }
 
+  async start(): Promise<void> {
+    this.startListening()
+  }
+
+  async stop(): Promise<void> {
+    this.stopListening()
+  }
+
   async checkPermissions(): Promise<PermissionStatus> {
-    return { connectionAboveOreo: 'granted', connectionUnderOreo: 'granted' }
+    return { connection: 'granted' }
   }
 
   async requestPermissions(): Promise<PermissionStatus> {
     return this.checkPermissions()
   }
 
-  async addListener(eventName: string, listenerFunc: (event: ConnectionListenerResult) => void): Promise<PluginListenerHandle> {
-    const handle = await super.addListener(eventName, listenerFunc)
-    this.startListening()
-    return handle
+  async addListener(eventName: string, listenerFunc: (event: ConnectionData) => void): Promise<PluginListenerHandle> {
+    return super.addListener(eventName, listenerFunc)
   }
 
   async removeAllListeners(): Promise<void> {
@@ -58,7 +64,7 @@ export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
     this.stopListening()
   }
 
-  private getInfosSync(): ConnectionListenerResult {
+  private getInfosSync(): ConnectionData {
     const navigator = getNavigator()
     const connection = navigator?.connection
 
