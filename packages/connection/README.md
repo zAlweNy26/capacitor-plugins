@@ -1,15 +1,15 @@
-# Capacitor Plugin - Battery
+# Capacitor Plugin - Connection
 
-Get access to every info about the device battery!
+Get access to every info about the device connection and SIM cards!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `Chromium-based`
+Supported Browsers: `Not supported`
 
 ## Install
 
 ```bash
-npm install @danyalwe/capacitor-battery
+npm install @danyalwe/capacitor-connection
 npx cap sync
 ```
 
@@ -21,31 +21,17 @@ npx cap sync
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
-| start              | ✅      | ❌  | ✅  |
-| stop               | ✅      | ❌  | ✅  |
-| addListener        | ✅      | ❌  | ✅  |
-| removeAllListeners | ✅      | ❌  | ✅  |
+| getInfos           | ✅      | ❌  | ❌  |
+| checkPermissions   | ✅      | ❌  | ❌  |
+| requestPermissions | ✅      | ❌  | ❌  |
+| addListener        | ✅      | ❌  | ❌  |
+| removeAllListeners | ✅      | ❌  | ❌  |
 
 ## Supported properties
 
-| Property              | Android | iOS | Web |
-| :-------------------- | :------ | :-- | :-- |
-| **`currentCapacity`** | ✅      | ❌  | ❌  |
-| **`totalCapacity`**   | ✅      | ❌  | ❌  |
-| **`realPercentage`**  | ✅      | ❌  | ❌  |
-| **`technology`**      | ✅      | ❌  | ❌  |
-| **`temperature`**     | ✅      | ❌  | ❌  |
-| **`voltage`**         | ✅      | ❌  | ❌  |
-| **`amperage`**        | ✅      | ❌  | ❌  |
-| **`wattage`**         | ✅      | ❌  | ❌  |
-| **`health`**          | ✅      | ❌  | ❌  |
-| **`status`**          | ✅      | ❌  | ❌  |
-| **`chargeMode`**      | ✅      | ❌  | ❌  |
-| **`level`**           | ✅      | ❌  | ✅  |
-| **`hasBattery`**      | ✅      | ❌  | ✅  |
-| **`isCharging`**      | ✅      | ❌  | ✅  |
-| **`chargingTime`**    | ❌      | ❌  | ✅  |
-| **`dischargingTime`** | ❌      | ❌  | ✅  |
+| Property   | Android | iOS | Web |
+| :--------- | :------ | :-- | :-- |
+| **`sims`** | ✅      | ❌  | ❌  |
 
 ## API
 
@@ -59,65 +45,50 @@ npx cap sync
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
 
-Represents the BatteryPlugin interface.
+Represents the ConnectionPlugin interface.
 
 ### Interfaces
 
 
-#### BatteryInfo
+#### ConnectionListenerResult
 
-Represents the battery information of the device.
-
-| Prop                | Type                 | Description                              |
-| ------------------- | -------------------- | ---------------------------------------- |
-| **`totalCapacity`** | <code>number</code>  | The total battery capacity (in mAh).     |
-| **`technology`**    | <code>string</code>  | The technology used in the battery.      |
-| **`hasBattery`**    | <code>boolean</code> | Whether the device has a battery or not. |
+| Prop       | Type                                                     |
+| ---------- | -------------------------------------------------------- |
+| **`sims`** | <code>Array&lt;<a href="#simdata">SimData</a>&gt;</code> |
 
 
-#### BatteryData
+#### SimData
 
-Represents the battery data that can change over time.
+| Prop        | Type                                          |
+| ----------- | --------------------------------------------- |
+| **`state`** | <code><a href="#simstate">SimState</a></code> |
 
-| Prop                  | Type                                                            | Description                                                                      |
-| --------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **`level`**           | <code>number</code>                                             | The current battery level as a percentage (0-100).                               |
-| **`isCharging`**      | <code>boolean</code>                                            | Whether the device is currently charging or not.                                 |
-| **`chargingTime`**    | <code>number</code>                                             | The estimated time remaining until the battery is fully charged (in minutes).    |
-| **`dischargingTime`** | <code>number</code>                                             | The estimated time remaining until the battery is fully discharged (in minutes). |
-| **`currentCapacity`** | <code>number</code>                                             | The current battery capacity (in mAh).                                           |
-| **`realPercentage`**  | <code>number</code>                                             | The real battery percentage, which may differ from the reported percentage.      |
-| **`temperature`**     | <code>number</code>                                             | The current temperature of the battery (in Celsius).                             |
-| **`voltage`**         | <code>number</code>                                             | The current voltage of the battery (in volts).                                   |
-| **`amperage`**        | <code>number</code>                                             | The current amperage of the battery (in amperes).                                |
-| **`wattage`**         | <code>number</code>                                             | The current wattage of the battery (in watts).                                   |
-| **`health`**          | <code><a href="#batteryhealth">BatteryHealth</a></code>         | The health status of the battery.                                                |
-| **`status`**          | <code><a href="#batterystatus">BatteryStatus</a></code>         | The status of the battery.                                                       |
-| **`chargeMode`**      | <code><a href="#batterychargemode">BatteryChargeMode</a></code> | The charging mode of the battery.                                                |
+
+#### PermissionStatus
+
+| Prop                      | Type                                                        |
+| ------------------------- | ----------------------------------------------------------- |
+| **`connectionAboveOreo`** | <code><a href="#permissionstate">PermissionState</a></code> |
+| **`connectionUnderOreo`** | <code><a href="#permissionstate">PermissionState</a></code> |
 
 
 #### PluginListenerHandle
 
-| Prop         | Type                                      |
-| ------------ | ----------------------------------------- |
-| **`remove`** | <code>() =&gt; Promise&lt;void&gt;</code> |
+| Prop         | Type                      |
+| ------------ | ------------------------- |
+| **`remove`** | <code>() =&gt; any</code> |
 
 
 ### Type Aliases
 
 
-#### BatteryHealth
+#### SimState
 
-<code>(typeof BatteryHealths)[number]</code>
-
-
-#### BatteryStatus
-
-<code>(typeof BatteryStatuses)[number]</code>
+<code>(typeof SimStates)[number]</code>
 
 
-#### BatteryChargeMode
+#### PermissionState
 
-<code>(typeof BatteryChargeModes)[number]</code>
+<code>'prompt' | 'prompt-with-rationale' | 'granted' | 'denied'</code>
 
 </docgen-api>

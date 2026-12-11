@@ -61,7 +61,9 @@ class ConnectionPlugin : Plugin() {
 
     @PluginMethod
     override fun requestPermissions(call: PluginCall) {
-        hasPermissions(call)
+        if (hasPermissions(call)) {
+            call.resolve(getPermissionStatus())
+        }
     }
 
     override fun removeAllListeners(call: PluginCall) {
@@ -71,7 +73,18 @@ class ConnectionPlugin : Plugin() {
 
     @PermissionCallback
     private fun permissionsCallback(call: PluginCall) {
-        if (hasPermissions(call)) implementation.start()
-        else call.reject("Permission is required to access connection information.")
+        if (hasPermissions(call)) {
+            implementation.start()
+            call.resolve(getPermissionStatus())
+        } else {
+            call.reject("Permission is required to access connection information.")
+        }
+    }
+
+    private fun getPermissionStatus(): JSObject {
+        val status = JSObject()
+        status.put("connectionAboveOreo", getPermissionState("connectionAboveOreo").toString())
+        status.put("connectionUnderOreo", getPermissionState("connectionUnderOreo").toString())
+        return status
     }
 }

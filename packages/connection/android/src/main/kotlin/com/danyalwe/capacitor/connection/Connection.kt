@@ -48,6 +48,7 @@ class Connection(
 
     fun getInfos(): JSObject {
         val obj = JSObject()
+        obj.put("sims", getSimData())
         return obj
     }
 
@@ -65,16 +66,29 @@ class Connection(
         if (totSim > 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             for (i in 0 until totSim) {
                 val sim = JSObject()
-                sim.put("state", telephonyManager.getSimState(i))
+                sim.put("state", simStateToString(telephonyManager.getSimState(i)))
                 sims.put(sim)
             }
         } else {
             val sim = JSObject()
-            sim.put("state", telephonyManager.simState)
+            sim.put("state", simStateToString(telephonyManager.simState))
             sims.put(sim)
         }
 
         return sims
+    }
+
+    private fun simStateToString(state: Int): String = when (state) {
+        TelephonyManager.SIM_STATE_ABSENT -> "ABSENT"
+        TelephonyManager.SIM_STATE_PIN_REQUIRED -> "PIN_REQUIRED"
+        TelephonyManager.SIM_STATE_PUK_REQUIRED -> "PUK_REQUIRED"
+        TelephonyManager.SIM_STATE_NETWORK_LOCKED -> "NETWORK_LOCKED"
+        TelephonyManager.SIM_STATE_READY -> "READY"
+        TelephonyManager.SIM_STATE_NOT_READY -> "NOT_READY"
+        TelephonyManager.SIM_STATE_PERM_DISABLED -> "PERMANENTLY_DISABLED"
+        TelephonyManager.SIM_STATE_CARD_IO_ERROR -> "IO_ERROR"
+        TelephonyManager.SIM_STATE_CARD_RESTRICTED -> "RESTRICTED"
+        else -> "UNKNOWN"
     }
 
     override fun onUnavailable() {

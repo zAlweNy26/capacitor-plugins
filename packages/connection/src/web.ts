@@ -1,9 +1,9 @@
-import type { ConnectionPlugin, SimData } from './definitions'
+import type { ConnectionListenerResult, ConnectionPlugin, PermissionStatus } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 
 export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
-  async getInfos(): Promise<SimData> {
+  async getInfos(): Promise<ConnectionListenerResult> {
     throw this.unavailable('Connection information is not available in the browser.')
   }
 

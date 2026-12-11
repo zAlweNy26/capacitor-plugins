@@ -1,4 +1,4 @@
-import type { PluginListenerHandle } from '@capacitor/core'
+import type { PermissionState, PluginListenerHandle } from '@capacitor/core'
 
 /**
  * Array of possible SIM states.
@@ -12,16 +12,21 @@ export interface SimData {
 }
 
 export interface ConnectionListenerResult {
-  sims: SimData[]
+  sims: Array<SimData>
+}
+
+export interface PermissionStatus {
+  connectionAboveOreo: PermissionState
+  connectionUnderOreo: PermissionState
 }
 
 /** Represents the ConnectionPlugin interface. */
 export interface ConnectionPlugin {
   /**
    * Returns a Promise that resolves with an object containing connection information.
-   * @returns ConnectionInfo
+   * @returns ConnectionListenerResult
    */
-  getInfos: () => Promise<SimData>
+  getInfos: () => Promise<ConnectionListenerResult>
   /**
    * Checks the permissions for the connection data.
    * @returns A Promise that resolves to the permission status.
