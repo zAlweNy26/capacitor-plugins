@@ -7,6 +7,7 @@ interface NetworkInformationLike {
   type?: ConnectionType
   effectiveType?: EffectiveConnectionType
   downlink?: number
+  downlinkMax?: number
   rtt?: number
   saveData?: boolean
   addEventListener?: (type: 'change', listener: () => void) => void
@@ -66,6 +67,9 @@ export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
       type: connection?.type ?? 'unknown',
       ...(connection?.effectiveType === undefined ? {} : { effectiveType: connection.effectiveType }),
       ...(connection?.downlink === undefined ? {} : { downlink: connection.downlink }),
+      ...(connection?.downlinkMax === undefined || !Number.isFinite(connection.downlinkMax) || connection.downlinkMax <= 0
+        ? {}
+        : { downlinkMax: connection.downlinkMax }),
       ...(connection?.rtt === undefined ? {} : { rtt: connection.rtt }),
       ...(connection?.saveData === undefined ? {} : { saveData: connection.saveData }),
     }

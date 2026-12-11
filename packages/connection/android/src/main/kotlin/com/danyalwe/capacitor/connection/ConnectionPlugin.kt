@@ -35,6 +35,7 @@ class ConnectionPlugin : Plugin() {
     override fun load() {
         super.load()
         implementation = Connection(this, context)
+        implementation.start()
     }
 
     fun notify(eventName: String, data: JSObject, retainUntilConsumed: Boolean): Unit {

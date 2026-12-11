@@ -14,6 +14,7 @@ describe('connection web', () => {
         type: 'wifi',
         effectiveType: '4g',
         downlink: 10,
+        downlinkMax: 100,
         rtt: 50,
         saveData: false,
       },
@@ -28,8 +29,29 @@ describe('connection web', () => {
         type: 'wifi',
         effectiveType: '4g',
         downlink: 10,
+        downlinkMax: 100,
         rtt: 50,
         saveData: false,
+      },
+    })
+  })
+
+  it('ignores non-finite maximum downlink values', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      connection: {
+        type: 'cellular',
+        downlinkMax: Number.POSITIVE_INFINITY,
+      },
+    })
+
+    const plugin = new ConnectionWeb()
+
+    await expect(plugin.getInfos()).resolves.toEqual({
+      sims: [],
+      network: {
+        online: true,
+        type: 'cellular',
       },
     })
   })
