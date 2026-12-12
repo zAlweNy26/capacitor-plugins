@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Capacitor Plugins
   text: A collection of native plugins
-  tagline: Battery, sensors, and system info APIs for your Capacitor apps
+  tagline: Battery, connection, sensors, and system info APIs for your Capacitor apps
   image:
     src: /capacitor-icon.svg
     alt: Capacitor
@@ -20,6 +20,9 @@ features:
   - title: Battery
     details: Capacitor plugin for battery monitoring
     link: /plugins/battery
+  - title: Connection
+    details: Capacitor plugin for network connection monitoring
+    link: /plugins/connection
   - title: Sensors
     details: Capacitor plugin for device sensors
     link: /plugins/sensors

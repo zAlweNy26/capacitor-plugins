@@ -25,6 +25,7 @@ export default defineConfig({
         text: 'Plugins',
         items: [
           { text: 'Battery', link: '/plugins/battery' },
+          { text: 'Connection', link: '/plugins/connection' },
           { text: 'Sensors', link: '/plugins/sensors' },
           { text: 'System Info', link: '/plugins/systeminfo' },
         ],
@@ -33,6 +34,7 @@ export default defineConfig({
         text: 'Changelog',
         items: [
           { text: 'Battery', link: '/changelog/battery' },
+          { text: 'Connection', link: '/changelog/connection' },
           { text: 'Sensors', link: '/changelog/sensors' },
           { text: 'System Info', link: '/changelog/systeminfo' },
         ],

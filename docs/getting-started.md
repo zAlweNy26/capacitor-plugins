@@ -1,6 +1,6 @@
 # Getting Started
 
-Install and use all three plugins in your Capacitor app.
+Install and use all four plugins in your Capacitor app.
 
 ## Battery
 
@@ -21,6 +21,29 @@ Battery.addListener('batteryChange', (data) => {
 ```
 
 [Full API →](/plugins/battery)
+
+## Connection
+
+Monitor network connectivity and connection details.
+
+```bash
+npm install @danyalwe/capacitor-connection
+```
+
+```ts
+import { Connection } from '@danyalwe/capacitor-connection'
+
+const { network } = await Connection.getInfos()
+console.log('Online:', network?.online, 'Type:', network?.type)
+
+await Connection.start()
+
+Connection.addListener('connectionChange', (data) => {
+  console.log('Online:', data.network?.online, 'Type:', data.network?.type)
+})
+```
+
+[Full API →](/plugins/connection)
 
 ## Sensors
 
