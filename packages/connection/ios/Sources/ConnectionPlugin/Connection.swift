@@ -346,19 +346,6 @@ import Network
         }
     }
 
-    static func effectiveType(forGeneration generation: String) -> String? {
-        switch generation {
-        case "2g":
-            return "2g"
-        case "3g":
-            return "3g"
-        case "4g", "5g":
-            return "4g"
-        default:
-            return nil
-        }
-    }
-
     static func simData(carrier: CarrierInfo?, slotIndex: Int, radioTechnology: String?) -> [String: Any] {
         let hasRadioTechnology = radioTechnology?.isEmpty == false
         var sim: [String: Any] = [
@@ -396,9 +383,6 @@ import Network
         ]
 
         if let generation = cellularGeneration(forRadioTechnology: radioTechnology) {
-            if let effectiveType = effectiveType(forGeneration: generation) {
-                network["effectiveType"] = effectiveType
-            }
             var cellular: [String: Any] = ["generation": generation]
             if let carrier = carrier {
                 if let carrierName = carrier.carrierName {

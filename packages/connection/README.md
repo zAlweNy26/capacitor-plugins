@@ -50,11 +50,8 @@ npx cap sync
 | :------------------ | :------ | :-- | :-- |
 | **`online`**        | ✅      | ✅  | ✅  |
 | **`type`**          | ✅      | ✅  | ✅  |
-| **`effectiveType`** | ❌      | ⚠️  | ⚠️  |
 | **`downlink`**      | ✅      | ❌  | ⚠️  |
-| **`downlinkMax`**   | ❌      | ❌  | ⚠️  |
 | **`upstream`**      | ✅      | ❌  | ❌  |
-| **`rtt`**           | ❌      | ❌  | ⚠️  |
 | **`saveData`**      | ✅      | ✅  | ⚠️  |
 | **`validated`**     | ✅      | ✅  | ❌  |
 | **`metered`**       | ✅      | ✅  | ⚠️  |
@@ -74,7 +71,6 @@ npx cap sync
 - `network.online` and `network.validated` are `path.status == .satisfied`; the two fields are intentionally identical because iOS exposes no separate internet validation result.
 - `network.type` maps the active `NWInterface` type: `wifi`, `cellular`, `wiredEthernet` → `ethernet`, everything else → `other`, and `none` when the path is not satisfied. VPN tunnels are not distinguishable publicly and may be reported as `other`.
 - `network.metered` is `path.isExpensive` (cellular or personal hotspot) and `network.saveData` is `path.isConstrained` (Low Data Mode).
-- `network.effectiveType` is derived from the cellular radio generation: `2g` → `2g`, `3g` → `3g`, `4g`/`5g` → `4g`. It is omitted when no radio technology is reported.
 - `network.cellular` reports `generation` plus the active service's home carrier `operatorName`, `operatorCode` and `countryIso`. Signal strength is not exposed by public CoreTelephony APIs and is omitted.
 - `sims` comes from `CTTelephonyNetworkInfo` (`serviceSubscriberCellularProviders` joined with `serviceCurrentRadioAccessTechnology`). `state` is `READY` when a radio technology or carrier is known and `UNKNOWN` otherwise; iOS exposes no finer SIM state publicly.
 - `sims[].slotIndex` is the position of the service identifier after sorting, because iOS does not expose the physical SIM slot index publicly. `roaming` and `signalLevel` are unavailable and omitted.
@@ -82,7 +78,7 @@ npx cap sync
 - `network.link` is built from `getifaddrs`: `interfaceName` (heuristic: `pdp_ip*` for cellular, `en0` for Wi-Fi, other `en*` for wired Ethernet, `utun*`/`ipsec*`/`ppp*` for `other` paths), `ipAddresses` (IPv4 and IPv6, including link-local addresses) and `mtu`. `dnsServers`, `domains` and `proxy` require APIs that are not tied to this list and are omitted. `link` is omitted while offline.
 - `network.traffic` sums the 32-bit `if_data` counters of all interfaces except loopback and widens them to 64-bit. Because the kernel counters are 32-bit, they wrap at 4 GiB since boot, so the totals are a lower bound on long-running devices. `mobileRxBytes`/`mobileTxBytes` are the subtotal of `pdp_ip*` interfaces.
 - Wi-Fi details (`wifi`) are omitted: SSID/BSSID require the Access Wi-Fi Information entitlement and the other fields have no public iOS API.
-- `airplaneMode`, `captivePortal`, `roaming`, `downlink`, `downlinkMax`, `upstream` and `rtt` have no public iOS API and are omitted.
+- `airplaneMode`, `captivePortal`, `roaming`, `downlink` and `upstream` have no public iOS API and are omitted.
 - `start()` observes `CTServiceRadioAccessTechnologyDidChange` and emits a full `ConnectionData` on every `NWPathMonitor` path change and radio-technology change, starting with an initial reading, with `retainUntilConsumed`. The path monitor starts when the plugin loads, and `getInfos()` is served from the last known path cache populated by that monitor (before the first update it falls back to the monitor's `currentPath`), so `getInfos()` returns path data without calling `start()` and never restarts monitoring after `stop()`. `stop()` cancels the monitor and removes the observer but keeps the last known path for later `getInfos()` calls; `removeAllListeners()` also stops monitoring.
 - Permission methods always report `granted`; reading connection information requires no runtime permission on iOS.
 
@@ -90,7 +86,7 @@ npx cap sync
 
 - `sims` is always empty: browsers do not expose SIM information.
 - `network.type` is reported as `none` when offline and `unknown` when the Network Information API is unavailable.
-- The Network Information API is Chromium-only and is not Baseline; Firefox and Safari do not expose it. `online`/`offline` events and `navigator.onLine` are Baseline Widely Available. `effectiveType`, `downlink`, `downlinkMax`, `rtt` and `saveData` are included only when the browser exposes valid values.
+- The Network Information API is Chromium-only and is not Baseline; Firefox and Safari do not expose it. `online`/`offline` events and `navigator.onLine` are Baseline Widely Available. `downlink` and `saveData` are included only when the browser exposes valid values.
 - Unrecognized connection types fall back to `unknown`, and invalid or non-finite metric values are omitted.
 - `online` follows `navigator.onLine`; it does not guarantee internet access.
 - `metered` is approximated as `saveData === true` or a cellular connection.
@@ -137,25 +133,22 @@ Represents the ConnectionPlugin interface.
 
 #### NetworkData
 
-| Prop                | Type                                                                        | Description                                                  |
-| ------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **`online`**        | <code>boolean</code>                                                        | Whether the device has a validated internet connection.      |
-| **`type`**          | <code><a href="#connectiontype">ConnectionType</a></code>                   | The reported network connection type.                        |
-| **`effectiveType`** | <code><a href="#effectiveconnectiontype">EffectiveConnectionType</a></code> | The estimated effective connection type (web only).          |
-| **`downlink`**      | <code>number</code>                                                         | The estimated downstream bandwidth in Mbps.                  |
-| **`downlinkMax`**   | <code>number</code>                                                         | The estimated maximum downlink bandwidth in Mbps (web only). |
-| **`upstream`**      | <code>number</code>                                                         | The estimated upstream bandwidth in Mbps.                    |
-| **`rtt`**           | <code>number</code>                                                         | The estimated round-trip time in milliseconds (web only).    |
-| **`saveData`**      | <code>boolean</code>                                                        | Whether the user has requested reduced data usage.           |
-| **`validated`**     | <code>boolean</code>                                                        | Whether the connection was validated by the system.          |
-| **`metered`**       | <code>boolean</code>                                                        | Whether the connection is metered.                           |
-| **`roaming`**       | <code>boolean</code>                                                        | Whether the connection is roaming.                           |
-| **`airplaneMode`**  | <code>boolean</code>                                                        | Whether airplane mode is enabled.                            |
-| **`captivePortal`** | <code>boolean</code>                                                        | Whether the network is behind a captive portal.              |
-| **`wifi`**          | <code><a href="#wifidata">WifiData</a></code>                               | Wi-Fi specific information, when connected over Wi-Fi.       |
-| **`cellular`**      | <code><a href="#cellulardata">CellularData</a></code>                       | Cellular specific information, when available.               |
-| **`link`**          | <code><a href="#linkdata">LinkData</a></code>                               | Link level information of the active network.                |
-| **`traffic`**       | <code><a href="#trafficdata">TrafficData</a></code>                         | Traffic counters since boot.                                 |
+| Prop                | Type                                                      | Description                                             |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| **`online`**        | <code>boolean</code>                                      | Whether the device has a validated internet connection. |
+| **`type`**          | <code><a href="#connectiontype">ConnectionType</a></code> | The reported network connection type.                   |
+| **`downlink`**      | <code>number</code>                                       | The estimated downstream bandwidth in Mbps.             |
+| **`upstream`**      | <code>number</code>                                       | The estimated upstream bandwidth in Mbps.               |
+| **`saveData`**      | <code>boolean</code>                                      | Whether the user has requested reduced data usage.      |
+| **`validated`**     | <code>boolean</code>                                      | Whether the connection was validated by the system.     |
+| **`metered`**       | <code>boolean</code>                                      | Whether the connection is metered.                      |
+| **`roaming`**       | <code>boolean</code>                                      | Whether the connection is roaming.                      |
+| **`airplaneMode`**  | <code>boolean</code>                                      | Whether airplane mode is enabled.                       |
+| **`captivePortal`** | <code>boolean</code>                                      | Whether the network is behind a captive portal.         |
+| **`wifi`**          | <code><a href="#wifidata">WifiData</a></code>             | Wi-Fi specific information, when connected over Wi-Fi.  |
+| **`cellular`**      | <code><a href="#cellulardata">CellularData</a></code>     | Cellular specific information, when available.          |
+| **`link`**          | <code><a href="#linkdata">LinkData</a></code>             | Link level information of the active network.           |
+| **`traffic`**       | <code><a href="#trafficdata">TrafficData</a></code>       | Traffic counters since boot.                            |
 
 
 #### WifiData
@@ -234,13 +227,6 @@ Represents the ConnectionPlugin interface.
 Possible network connection types.
 
 <code>'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'vpn' | 'wifi' | 'wimax' | 'other' | 'unknown'</code>
-
-
-#### EffectiveConnectionType
-
-Possible effective connection types, based on the observed network quality.
-
-<code>'slow-2g' | '2g' | '3g' | '4g'</code>
 
 
 #### WifiStandard

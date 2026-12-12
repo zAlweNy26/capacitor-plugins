@@ -30,11 +30,6 @@ export interface SimData {
 export type ConnectionType = 'bluetooth' | 'cellular' | 'ethernet' | 'none' | 'vpn' | 'wifi' | 'wimax' | 'other' | 'unknown'
 
 /**
- * Possible effective connection types, based on the observed network quality.
- */
-export type EffectiveConnectionType = 'slow-2g' | '2g' | '3g' | '4g'
-
-/**
  * Possible Wi-Fi standards.
  */
 export type WifiStandard = 'legacy' | 'wifi4' | 'wifi5' | 'wifi6' | 'wifi60ghz' | 'wifi7' | 'unknown'
@@ -127,16 +122,10 @@ export interface NetworkData {
   online: boolean
   /** The reported network connection type. */
   type: ConnectionType
-  /** The estimated effective connection type (web only). */
-  effectiveType?: EffectiveConnectionType
   /** The estimated downstream bandwidth in Mbps. */
   downlink?: number
-  /** The estimated maximum downlink bandwidth in Mbps (web only). */
-  downlinkMax?: number
   /** The estimated upstream bandwidth in Mbps. */
   upstream?: number
-  /** The estimated round-trip time in milliseconds (web only). */
-  rtt?: number
   /** Whether the user has requested reduced data usage. */
   saveData?: boolean
   /** Whether the connection was validated by the system. */

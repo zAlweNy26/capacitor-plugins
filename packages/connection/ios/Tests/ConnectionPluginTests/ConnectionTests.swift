@@ -175,14 +175,6 @@ final class ConnectionTests: XCTestCase {
         XCTAssertNil(Connection.cellularGeneration(forRadioTechnology: ""))
     }
 
-    func testEffectiveTypeMapping() {
-        XCTAssertEqual(Connection.effectiveType(forGeneration: "2g"), "2g")
-        XCTAssertEqual(Connection.effectiveType(forGeneration: "3g"), "3g")
-        XCTAssertEqual(Connection.effectiveType(forGeneration: "4g"), "4g")
-        XCTAssertEqual(Connection.effectiveType(forGeneration: "5g"), "4g")
-        XCTAssertNil(Connection.effectiveType(forGeneration: "unknown"))
-    }
-
     func testCarrierInfoSanitizesDeprecatedPlaceholders() {
         let carrier = makeCarrier(name: "--", mcc: "65535", mnc: "65535", iso: "--")
 
@@ -328,7 +320,6 @@ final class ConnectionTests: XCTestCase {
         XCTAssertEqual(network["validated"] as? Bool, true)
         XCTAssertEqual(network["metered"] as? Bool, true)
         XCTAssertEqual(network["saveData"] as? Bool, true)
-        XCTAssertEqual(network["effectiveType"] as? String, "4g")
 
         let cellular = network["cellular"] as? [String: Any]
         XCTAssertEqual(cellular?["generation"] as? String, "4g")
@@ -354,9 +345,7 @@ final class ConnectionTests: XCTestCase {
 
         let unavailableFields = [
             "downlink",
-            "downlinkMax",
             "upstream",
-            "rtt",
             "roaming",
             "airplaneMode",
             "captivePortal",
@@ -374,7 +363,6 @@ final class ConnectionTests: XCTestCase {
         XCTAssertEqual(network["online"] as? Bool, false)
         XCTAssertEqual(network["type"] as? String, "none")
         XCTAssertEqual(network["validated"] as? Bool, false)
-        XCTAssertNil(network["effectiveType"])
         XCTAssertNil(network["cellular"])
         XCTAssertNil(network["link"])
         XCTAssertNil(network["traffic"])
