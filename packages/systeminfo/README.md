@@ -3,7 +3,7 @@
 Get access to every info about the device software and hardware!
 
 Supported Android version: `24+`\
-Supported iOS version: `Not supported`\
+Supported iOS version: `15.0+ (partial support)`\
 Supported Browsers: `All browsers (extended details in Chromium-based only)`
 
 ## Install
@@ -15,7 +15,6 @@ npx cap sync
 
 ## Todos
 
-- [ ] Add support for iOS
 - [ ] Add CPU usage
 
 ## Example
@@ -44,50 +43,66 @@ await SystemInfo.stop()
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
-| getInfos           | ✅      | ❌  | ✅  |
-| start              | ✅      | ❌  | ✅  |
-| stop               | ✅      | ❌  | ✅  |
-| addListener        | ✅      | ❌  | ✅  |
-| removeAllListeners | ✅      | ❌  | ✅  |
+| getInfos           | ✅      | ✅  | ✅  |
+| start              | ✅      | ✅  | ✅  |
+| stop               | ✅      | ✅  | ✅  |
+| addListener        | ✅      | ✅  | ✅  |
+| removeAllListeners | ✅      | ✅  | ✅  |
 
 ## Supported properties
 
 | SoftwareInfos           | Android | iOS | Web |
 | :---------------------- | :------ | :-- | :-- |
-| **`osName`**            | ✅      | ❌  | ✅  |
-| **`osVersion`**         | ✅      | ❌  | ✅  |
-| **`brandName`**         | ✅      | ❌  | ✅  |
+| **`osName`**            | ✅      | ✅  | ✅  |
+| **`osVersion`**         | ✅      | ✅  | ✅  |
+| **`brandName`**         | ✅      | ✅  | ✅  |
 | **`sdkVersion`**        | ✅      | ❌  | ⚠️  |
 | **`sdkName`**           | ✅      | ❌  | ⚠️  |
 | **`securityPatch`**     | ✅      | ❌  | ❌  |
 | **`uiVersion`**         | ✅      | ❌  | ❌  |
-| **`deviceID`**          | ✅      | ❌  | ❌  |
-| **`boardName`**         | ✅      | ❌  | ❌  |
+| **`deviceID`**          | ✅      | ✅  | ❌  |
+| **`boardName`**         | ✅      | ✅  | ❌  |
 | **`bootloaderVersion`** | ✅      | ❌  | ❌  |
 | **`supportedABIs`**     | ✅      | ❌  | ⚠️  |
 
 | HardwareInfos       | Android | iOS | Web |
 | :------------------ | :------ | :-- | :-- |
-| **`manufacturer`**  | ✅      | ❌  | ✅  |
-| **`features`**      | ✅      | ❌  | ✅  |
-| **`totalCores`**    | ✅      | ❌  | ✅  |
-| **`totalRAM`**      | ✅      | ❌  | ⚠️  |
-| **`totalHDD`**      | ✅      | ❌  | ⚠️  |
+| **`manufacturer`**  | ✅      | ✅  | ✅  |
+| **`features`**      | ✅      | ✅  | ✅  |
+| **`totalCores`**    | ✅      | ✅  | ✅  |
+| **`totalRAM`**      | ✅      | ✅  | ⚠️  |
+| **`totalHDD`**      | ✅      | ✅  | ⚠️  |
 | **`totalSD`**       | ✅      | ❌  | ❌  |
-| **`modelID`**       | ✅      | ❌  | ⚠️  |
+| **`modelID`**       | ✅      | ✅  | ⚠️  |
 | **`modelCodeName`** | ✅      | ❌  | ❌  |
 | **`cpuModel`**      | ✅      | ❌  | ❌  |
 | **`cpuCores`**      | ✅      | ❌  | ❌  |
 
 | RuntimeInfos  | Android | iOS | Web |
 | :------------ | :------ | :-- | :-- |
-| **`usedRAM`** | ✅      | ❌  | ⚠️  |
-| **`usedHDD`** | ✅      | ❌  | ⚠️  |
-| **`usedSD`**  | ✅      | ❌  | ❌  |
+| **`usedRAM`** | ✅      | ✅  | ⚠️  |
+| **`usedHDD`** | ✅      | ✅  | ⚠️  |
+| **`usedSD`**  | ✅      | ⚠️  | ❌  |
 
-✅: Reported directly or through a close browser equivalent.\
-⚠️: Approximate; see Web notes.\
-❌: Not available to browsers.
+✅: Reported directly or through a close platform equivalent.\
+⚠️: Limited or approximate value; see the platform notes.\
+❌: Not available through a public API on the platform.
+
+## iOS notes
+
+- Uses only public iOS 15+ APIs (`UIDevice`, `ProcessInfo`, `FileManager`, Mach `host_statistics64`, `LocalAuthentication`, `CoreNFC`, `AVAudioSession`, `GameController` and `CoreLocation`). No private APIs or entitlements are required.
+- `osVersion` is `UIDevice.current.systemVersion`. `deviceID` is `identifierForVendor`, so it is omitted while the value is unavailable and changes once all apps from the same vendor are removed from the device.
+- `modelID` is the `hw.machine` sysctl value (for example `iPhone15,2`) and `boardName` is `hw.model`.
+- `sdkVersion`, `sdkName`, `securityPatch`, `uiVersion` and `bootloaderVersion` are Android-only concepts with no iOS equivalent. `supportedABIs` is omitted because iOS apps do not use Android-style ABIs.
+- `totalRAM` is `ProcessInfo.physicalMemory` and `totalCores` is `ProcessInfo.activeProcessorCount` (the cores currently available to the process).
+- `totalHDD` is the total capacity of the app's data volume from `FileManager`. `usedHDD` is `totalHDD - volumeAvailableCapacityForImportantUsage` (falling back to `volumeAvailableCapacity` when the important-usage value is unavailable), so it may understate usage because iOS may report reclaimable space as available.
+- `usedRAM` is `physicalMemory - free_pages × pageSize`, read through `host_statistics64` (`vm_statistics64` and `host_page_size`). The free page list includes speculative pages and inactive pages are counted as used, so this reflects whole-device memory rather than just this app.
+- `modelCodeName`, `cpuModel`, `cpuCores` and `totalSD` have no public iOS API and are omitted. `usedSD` is always `0` because iOS devices have no SD card.
+- Features are detected without triggering a permission prompt. `wifi`, `touchscreen` and `speaker` are always reported. `camera` uses `UIImagePickerController.isSourceTypeAvailable(.camera)`, `microphone` uses `AVAudioSession.isInputAvailable`, `nfc` uses `NFCNDEFReaderSession.readingAvailable`, `gps` uses `CLLocationManager.locationServicesEnabled()`, `gamepad` requires an already connected `GCController`, and `face`/`fingerprint` come from `LAContext` biometry.
+- `bluetooth`, `bluetoothLowEnergy` and `ethernet` are omitted because Core Bluetooth and local network access require permissions/entitlements and cannot be checked silently.
+- Reading these capabilities requires no `Info.plist` usage description. Apps that later use the camera, microphone, location or Face ID themselves must add the corresponding usage keys.
+- `totalHDD` and `usedHDD` use Apple's disk-space APIs (`volumeTotalCapacityKey`, `volumeAvailableCapacityForImportantUsageKey` and `volumeAvailableCapacityKey`), which are required-reason APIs. Declare `NSPrivacyAccessedAPICategoryDiskSpace` with an appropriate reason (for example `85F4.1` when displaying the values to the user) in your app's `PrivacyInfo.xcprivacy`; the plugin does not ship its own privacy manifest.
+- `start()` emits an initial `runtimeChange` event and then one every second; `stop()` and `removeAllListeners()` cancel the timer.
 
 ## Web notes
 

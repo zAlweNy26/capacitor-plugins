@@ -14,7 +14,11 @@ public class SystemInfoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]
-    private let implementation = SystemInfo()
+    private lazy var implementation = SystemInfo { [weak self] data in
+        DispatchQueue.main.async {
+            self?.notifyListeners(SystemInfo.runtimeChangeEvent, data: data, retainUntilConsumed: true)
+        }
+    }
 
     @objc func getInfos(_ call: CAPPluginCall) {
         call.resolve(implementation.getInfos())
@@ -28,5 +32,10 @@ public class SystemInfoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func stop(_ call: CAPPluginCall) {
         implementation.stop()
         call.resolve()
+    }
+
+    @objc override public func removeAllListeners(_ call: CAPPluginCall) {
+        implementation.stop()
+        super.removeAllListeners(call)
     }
 }
