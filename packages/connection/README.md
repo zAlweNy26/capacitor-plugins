@@ -3,7 +3,7 @@
 Get access to every info about the device connection and SIM cards!
 
 Supported Android version: `24+`\
-Supported iOS version: `Not supported`\
+Supported iOS version: `15.0+ (partial support)`\
 Supported Browsers: `All browsers (network details in Chromium-based only; Network Information API is not Baseline)`
 
 ## Install
@@ -13,28 +13,78 @@ npm install @danyalwe/capacitor-connection
 npx cap sync
 ```
 
-## Todos
-
-- [ ] Add support for iOS
-
 ## Supported methods
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
-| getInfos           | ✅      | ❌  | ✅  |
-| start              | ✅      | ❌  | ✅  |
-| stop               | ✅      | ❌  | ✅  |
-| checkPermissions   | ✅      | ❌  | ✅  |
-| requestPermissions | ✅      | ❌  | ✅  |
-| addListener        | ✅      | ❌  | ✅  |
-| removeAllListeners | ✅      | ❌  | ✅  |
+| getInfos           | ✅      | ✅  | ✅  |
+| start              | ✅      | ✅  | ✅  |
+| stop               | ✅      | ✅  | ✅  |
+| checkPermissions   | ✅      | ✅  | ✅  |
+| requestPermissions | ✅      | ✅  | ✅  |
+| addListener        | ✅      | ✅  | ✅  |
+| removeAllListeners | ✅      | ✅  | ✅  |
 
 ## Supported properties
 
 | Property      | Android | iOS | Web |
 | :------------ | :------ | :-- | :-- |
-| **`sims`**    | ✅      | ❌  | ❌  |
-| **`network`** | ✅      | ❌  | ✅  |
+| **`sims`**    | ✅      | ⚠️  | ❌  |
+| **`network`** | ✅      | ⚠️  | ✅  |
+
+### `SimData` fields
+
+| Field           | Android | iOS | Web |
+| :-------------- | :------ | :-- | :-- |
+| **`state`**     | ✅      | ⚠️  | ❌  |
+| **`slotIndex`** | ✅      | ⚠️  | ❌  |
+| **`carrierName`** | ✅    | ⚠️  | ❌  |
+| **`operatorCode`** | ✅   | ⚠️  | ❌  |
+| **`countryIso`** | ✅     | ⚠️  | ❌  |
+| **`roaming`**   | ✅      | ❌  | ❌  |
+| **`signalLevel`** | ✅    | ❌  | ❌  |
+
+### `NetworkData` fields
+
+| Field               | Android | iOS | Web |
+| :------------------ | :------ | :-- | :-- |
+| **`online`**        | ✅      | ✅  | ✅  |
+| **`type`**          | ✅      | ✅  | ✅  |
+| **`effectiveType`** | ❌      | ⚠️  | ⚠️  |
+| **`downlink`**      | ✅      | ❌  | ⚠️  |
+| **`downlinkMax`**   | ❌      | ❌  | ⚠️  |
+| **`upstream`**      | ✅      | ❌  | ❌  |
+| **`rtt`**           | ❌      | ❌  | ⚠️  |
+| **`saveData`**      | ✅      | ✅  | ⚠️  |
+| **`validated`**     | ✅      | ✅  | ❌  |
+| **`metered`**       | ✅      | ✅  | ⚠️  |
+| **`roaming`**       | ✅      | ❌  | ❌  |
+| **`airplaneMode`**  | ✅      | ❌  | ❌  |
+| **`captivePortal`** | ✅      | ❌  | ❌  |
+| **`wifi`**          | ✅      | ❌  | ❌  |
+| **`cellular`**      | ✅      | ⚠️  | ❌  |
+| **`link`**          | ✅      | ⚠️  | ❌  |
+| **`traffic`**       | ✅      | ⚠️  | ❌  |
+
+⚠️: Limited or approximate value; see the platform notes.
+
+## iOS notes
+
+- Uses only public iOS 15+ APIs: `NWPathMonitor` (Network framework), `CTTelephonyNetworkInfo` (CoreTelephony) and `getifaddrs`/`if_data` (Darwin). No private APIs or entitlements are required, and no `Info.plist` keys are needed.
+- `network.online` and `network.validated` are `path.status == .satisfied`; the two fields are intentionally identical because iOS exposes no separate internet validation result.
+- `network.type` maps the active `NWInterface` type: `wifi`, `cellular`, `wiredEthernet` → `ethernet`, everything else → `other`, and `none` when the path is not satisfied. VPN tunnels are not distinguishable publicly and may be reported as `other`.
+- `network.metered` is `path.isExpensive` (cellular or personal hotspot) and `network.saveData` is `path.isConstrained` (Low Data Mode).
+- `network.effectiveType` is derived from the cellular radio generation: `2g` → `2g`, `3g` → `3g`, `4g`/`5g` → `4g`. It is omitted when no radio technology is reported.
+- `network.cellular` reports `generation` plus the active service's home carrier `operatorName`, `operatorCode` and `countryIso`. Signal strength is not exposed by public CoreTelephony APIs and is omitted.
+- `sims` comes from `CTTelephonyNetworkInfo` (`serviceSubscriberCellularProviders` joined with `serviceCurrentRadioAccessTechnology`). `state` is `READY` when a radio technology or carrier is known and `UNKNOWN` otherwise; iOS exposes no finer SIM state publicly.
+- `sims[].slotIndex` is the position of the service identifier after sorting, because iOS does not expose the physical SIM slot index publicly. `roaming` and `signalLevel` are unavailable and omitted.
+- `CTCarrier` is deprecated as of iOS 16 with no replacement, and iOS 16.4+ returns static placeholders (`--`, `65535`). The carrier properties are not read on iOS 16.4+ (the service identifiers are still used to report SIM slots), and placeholder values are filtered out on the systems where they are read, so `carrierName`, `operatorCode` and `countryIso` are only reported when real values are available.
+- `network.link` is built from `getifaddrs`: `interfaceName` (heuristic: `pdp_ip*` for cellular, `en0` for Wi-Fi, other `en*` for wired Ethernet, `utun*`/`ipsec*`/`ppp*` for `other` paths), `ipAddresses` (IPv4 and IPv6, including link-local addresses) and `mtu`. `dnsServers`, `domains` and `proxy` require APIs that are not tied to this list and are omitted. `link` is omitted while offline.
+- `network.traffic` sums the 32-bit `if_data` counters of all interfaces except loopback and widens them to 64-bit. Because the kernel counters are 32-bit, they wrap at 4 GiB since boot, so the totals are a lower bound on long-running devices. `mobileRxBytes`/`mobileTxBytes` are the subtotal of `pdp_ip*` interfaces.
+- Wi-Fi details (`wifi`) are omitted: SSID/BSSID require the Access Wi-Fi Information entitlement and the other fields have no public iOS API.
+- `airplaneMode`, `captivePortal`, `roaming`, `downlink`, `downlinkMax`, `upstream` and `rtt` have no public iOS API and are omitted.
+- `start()` observes `CTServiceRadioAccessTechnologyDidChange` and emits a full `ConnectionData` on every `NWPathMonitor` path change and radio-technology change, starting with an initial reading, with `retainUntilConsumed`. The path monitor starts when the plugin loads, and `getInfos()` is served from the last known path cache populated by that monitor (before the first update it falls back to the monitor's `currentPath`), so `getInfos()` returns path data without calling `start()` and never restarts monitoring after `stop()`. `stop()` cancels the monitor and removes the observer but keeps the last known path for later `getInfos()` calls; `removeAllListeners()` also stops monitoring.
+- Permission methods always report `granted`; reading connection information requires no runtime permission on iOS.
 
 ## Web notes
 

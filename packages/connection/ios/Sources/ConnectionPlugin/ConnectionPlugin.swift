@@ -16,7 +16,16 @@ public class ConnectionPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise)
     ]
-    private let implementation = Connection()
+    private lazy var implementation = Connection { [weak self] data in
+        self?.notifyListeners(Connection.connectionChangeEvent, data: data, retainUntilConsumed: true)
+    }
+
+    @objc override public func load() {
+        super.load()
+        // Instantiate eagerly so the path monitor is warm before the first
+        // getInfos() call, which is served from the last known path cache.
+        _ = implementation
+    }
 
     @objc func getInfos(_ call: CAPPluginCall) {
         call.resolve(implementation.getInfos())
@@ -38,5 +47,10 @@ public class ConnectionPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc override public func requestPermissions(_ call: CAPPluginCall) {
         call.resolve(implementation.getPermissions())
+    }
+
+    @objc override public func removeAllListeners(_ call: CAPPluginCall) {
+        implementation.stop()
+        super.removeAllListeners(call)
     }
 }
