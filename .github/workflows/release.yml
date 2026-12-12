@@ -50,22 +50,34 @@ jobs:
         run: bun run build
       - name: Publish
         run: |
-          cd "packages/${{ steps.package.outputs.folder }}"
+          FOLDER="${{ steps.package.outputs.folder }}"
+          VERSION="${{ steps.package.outputs.version }}"
+          NAME=$(node -p "require('./packages/' + process.argv[1] + '/package.json').name" "$FOLDER")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION already published - skipping"
+            exit 0
+          fi
+          cd "packages/$FOLDER"
           npm publish
       - name: Extract release notes
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+          FOLDER: ${{ steps.package.outputs.folder }}
         run: |
-          node -e "
-            const fs = require('fs');
-            const version = '${{ steps.package.outputs.version }}';
-            const file = 'packages/${{ steps.package.outputs.folder }}/CHANGELOG.md';
-            const lines = fs.readFileSync(file, 'utf8').split('\n');
-            const start = lines.findIndex(l => l.trim().startsWith('## ' + version));
-            if (start === -1) { console.error('Version section not found'); process.exit(1); }
-            let end = lines.findIndex((l, i) => i > start && l.trim().startsWith('## '));
+          node -e '
+            const fs = require("fs");
+            const version = process.env.VERSION;
+            const file = `packages/${process.env.FOLDER}/CHANGELOG.md`;
+            const lines = fs.readFileSync(file, "utf8").split("\n");
+            const escaped = version.replace(/[^0-9A-Za-z.-]/g, "\\$&");
+            const heading = new RegExp("^##\\s+\\[?" + escaped + "\\]?(\\s|\\()");
+            const start = lines.findIndex(l => heading.test(l.trim()));
+            if (start === -1) { console.error("Version section not found"); process.exit(1); }
+            let end = lines.findIndex((l, i) => i > start && l.trim().startsWith("## "));
             if (end === -1) end = lines.length;
-            const section = lines.slice(start + 1, end).join('\n').trim();
-            fs.writeFileSync('/tmp/release-notes.md', section || '_No notable changes._');
-          "
+            const section = lines.slice(start + 1, end).join("\n").trim();
+            fs.writeFileSync("/tmp/release-notes.md", section || "_No notable changes._");
+          '
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
