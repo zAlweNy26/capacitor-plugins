@@ -4,7 +4,7 @@ Get access to every info about the device battery!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `Chromium-based`
+Supported Browsers: `Chromium-based only (Battery Status API; not Baseline)`
 
 ## Install
 
@@ -21,6 +21,7 @@ npx cap sync
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
+| getInfos           | ✅      | ❌  | ✅  |
 | start              | ✅      | ❌  | ✅  |
 | stop               | ✅      | ❌  | ✅  |
 | addListener        | ✅      | ❌  | ✅  |
@@ -39,13 +40,24 @@ npx cap sync
 | **`amperage`**        | ✅      | ❌  | ❌  |
 | **`wattage`**         | ✅      | ❌  | ❌  |
 | **`health`**          | ✅      | ❌  | ❌  |
-| **`status`**          | ✅      | ❌  | ❌  |
+| **`status`**          | ✅      | ❌  | ✅  |
 | **`chargeMode`**      | ✅      | ❌  | ❌  |
 | **`level`**           | ✅      | ❌  | ✅  |
-| **`hasBattery`**      | ✅      | ❌  | ✅  |
+| **`hasBattery`**      | ✅      | ❌  | ⚠️  |
 | **`isCharging`**      | ✅      | ❌  | ✅  |
 | **`chargingTime`**    | ❌      | ❌  | ✅  |
 | **`dischargingTime`** | ❌      | ❌  | ✅  |
+
+⚠️: Approximate browser heuristic.
+
+## Web notes
+
+- Uses the Battery Status API, available in Chromium-based browsers over a secure context. Access can be blocked by Permissions Policy. The API is not Baseline and is not available in Firefox or Safari.
+- When the API is unavailable, `getInfos()` and `start()` throw an unavailable error instead of returning partial data.
+- `level` is converted to 0-100 and `chargingTime`/`dischargingTime` from seconds to minutes. Unavailable or infinite times are reported as `0`.
+- `status` is derived: `FULL` when charging at 100%, `CHARGING` when charging, otherwise `DISCHARGING`.
+- `getInfos()` returns `totalCapacity: 0` and `technology: 'Unknown'`. `hasBattery` is a heuristic (`!isCharging || level < 1`) and can be a false negative on a full, AC-powered device.
+- `currentCapacity`, `realPercentage`, `temperature`, `voltage`, `amperage`, `wattage`, `health` and `chargeMode` are not exposed by browsers.
 
 ## API
 
