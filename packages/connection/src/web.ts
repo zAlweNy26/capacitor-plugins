@@ -24,9 +24,20 @@ interface EventTargetLike {
   removeEventListener?: (type: string, listener: () => void) => void
 }
 
+const connectionTypes = new Set<ConnectionType>(['bluetooth', 'wifi', 'ethernet', 'cellular', 'none', 'vpn', 'wimax', 'other', 'unknown'])
+const effectiveConnectionTypes = new Set<EffectiveConnectionType>(['slow-2g', '2g', '3g', '4g'])
+
 const getNavigator = (): NavigatorLike | undefined => (globalThis as unknown as { navigator?: NavigatorLike }).navigator
 
 const getEventTarget = (): EventTargetLike => globalThis as unknown as EventTargetLike
+
+function finiteNonNegative(value: number | undefined): number | undefined {
+  return value !== undefined && Number.isFinite(value) && value >= 0 ? value : undefined
+}
+
+function finitePositive(value: number | undefined): number | undefined {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined
+}
 
 export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
   private listening = false
@@ -67,17 +78,28 @@ export class ConnectionWeb extends WebPlugin implements ConnectionPlugin {
   private getInfosSync(): ConnectionData {
     const navigator = getNavigator()
     const connection = navigator?.connection
+    const online = navigator?.onLine === true
+    const reportedType = connection?.type !== undefined && connectionTypes.has(connection.type) ? connection.type : undefined
+    const type: ConnectionType = !navigator ? 'unknown' : online ? (reportedType ?? 'unknown') : 'none'
+    const effectiveType = connection?.effectiveType !== undefined && effectiveConnectionTypes.has(connection.effectiveType)
+      ? connection.effectiveType
+      : undefined
+    const downlink = finiteNonNegative(connection?.downlink)
+    const downlinkMax = finitePositive(connection?.downlinkMax)
+    const rtt = finiteNonNegative(connection?.rtt)
+    const saveData = typeof connection?.saveData === 'boolean' ? connection.saveData : undefined
+    const metered = saveData === true || type === 'cellular'
+    const hasMeteredSignal = saveData !== undefined || (reportedType !== undefined && reportedType !== 'unknown')
 
     const network: NetworkData = {
-      online: navigator?.onLine === true,
-      type: connection?.type ?? 'unknown',
-      ...(connection?.effectiveType === undefined ? {} : { effectiveType: connection.effectiveType }),
-      ...(connection?.downlink === undefined ? {} : { downlink: connection.downlink }),
-      ...(connection?.downlinkMax === undefined || !Number.isFinite(connection.downlinkMax) || connection.downlinkMax <= 0
-        ? {}
-        : { downlinkMax: connection.downlinkMax }),
-      ...(connection?.rtt === undefined ? {} : { rtt: connection.rtt }),
-      ...(connection?.saveData === undefined ? {} : { saveData: connection.saveData }),
+      online,
+      type,
+      ...(effectiveType === undefined ? {} : { effectiveType }),
+      ...(downlink === undefined ? {} : { downlink }),
+      ...(downlinkMax === undefined ? {} : { downlinkMax }),
+      ...(rtt === undefined ? {} : { rtt }),
+      ...(saveData === undefined ? {} : { saveData }),
+      ...(hasMeteredSignal ? { metered } : {}),
     }
 
     return { sims: [], network }

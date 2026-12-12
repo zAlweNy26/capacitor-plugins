@@ -4,7 +4,7 @@ Get access to every info about the device connection and SIM cards!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `All (network details limited to Chromium-based)`
+Supported Browsers: `All browsers (network details in Chromium-based only; Network Information API is not Baseline)`
 
 ## Install
 
@@ -35,6 +35,17 @@ npx cap sync
 | :------------ | :------ | :-- | :-- |
 | **`sims`**    | ✅      | ❌  | ❌  |
 | **`network`** | ✅      | ❌  | ✅  |
+
+## Web notes
+
+- `sims` is always empty: browsers do not expose SIM information.
+- `network.type` is reported as `none` when offline and `unknown` when the Network Information API is unavailable.
+- The Network Information API is Chromium-only and is not Baseline; Firefox and Safari do not expose it. `online`/`offline` events and `navigator.onLine` are Baseline Widely Available. `effectiveType`, `downlink`, `downlinkMax`, `rtt` and `saveData` are included only when the browser exposes valid values.
+- Unrecognized connection types fall back to `unknown`, and invalid or non-finite metric values are omitted.
+- `online` follows `navigator.onLine`; it does not guarantee internet access.
+- `metered` is approximated as `saveData === true` or a cellular connection.
+- `validated` and `captivePortal` are not implemented because they require an active network probe. `upstream`, `roaming`, `airplaneMode`, `wifi`, `cellular`, `link` and `traffic` are not exposed by browser APIs.
+- Permission methods always report `granted`; no browser permission is required.
 
 ## API
 

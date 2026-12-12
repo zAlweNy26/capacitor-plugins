@@ -32,6 +32,7 @@ describe('connection web', () => {
         downlinkMax: 100,
         rtt: 50,
         saveData: false,
+        metered: false,
       },
     })
   })
@@ -52,11 +53,55 @@ describe('connection web', () => {
       network: {
         online: true,
         type: 'cellular',
+        metered: true,
       },
     })
   })
 
-  it('falls back to unknown network details', async () => {
+  it('omits invalid network metrics', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      connection: {
+        type: 'wifi',
+        downlink: Number.NaN,
+        downlinkMax: -1,
+        rtt: Number.POSITIVE_INFINITY,
+      },
+    })
+
+    const plugin = new ConnectionWeb()
+
+    await expect(plugin.getInfos()).resolves.toEqual({
+      sims: [],
+      network: {
+        online: true,
+        type: 'wifi',
+        metered: false,
+      },
+    })
+  })
+
+  it('normalizes unknown connection types', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      connection: {
+        type: 'satellite',
+        effectiveType: '5g',
+      },
+    })
+
+    const plugin = new ConnectionWeb()
+
+    await expect(plugin.getInfos()).resolves.toEqual({
+      sims: [],
+      network: {
+        online: true,
+        type: 'unknown',
+      },
+    })
+  })
+
+  it('falls back to none when offline', async () => {
     vi.stubGlobal('navigator', { onLine: false })
 
     const plugin = new ConnectionWeb()
@@ -65,7 +110,43 @@ describe('connection web', () => {
       sims: [],
       network: {
         online: false,
+        type: 'none',
+      },
+    })
+  })
+
+  it('falls back to unknown without a navigator', async () => {
+    vi.stubGlobal('navigator', undefined)
+
+    const plugin = new ConnectionWeb()
+
+    await expect(plugin.getInfos()).resolves.toEqual({
+      sims: [],
+      network: {
+        online: false,
         type: 'unknown',
+      },
+    })
+  })
+
+  it('derives metered connections from saveData and network type', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      connection: {
+        type: 'wifi',
+        saveData: true,
+      },
+    })
+
+    const plugin = new ConnectionWeb()
+
+    await expect(plugin.getInfos()).resolves.toEqual({
+      sims: [],
+      network: {
+        online: true,
+        type: 'wifi',
+        saveData: true,
+        metered: true,
       },
     })
   })
@@ -99,6 +180,31 @@ describe('connection web', () => {
     expect(removeEventListener).toHaveBeenCalledWith('online', expect.any(Function))
     expect(removeEventListener).toHaveBeenCalledWith('offline', expect.any(Function))
     expect(connectionRemoveEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+  })
+
+  it('does not register duplicate listeners when started twice', async () => {
+    const addEventListener = vi.fn()
+    vi.stubGlobal('addEventListener', addEventListener)
+    vi.stubGlobal('navigator', { onLine: true })
+
+    const plugin = new ConnectionWeb()
+    await plugin.start()
+    await plugin.start()
+
+    expect(addEventListener).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops network monitoring when all listeners are removed', async () => {
+    const removeEventListener = vi.fn()
+    vi.stubGlobal('removeEventListener', removeEventListener)
+    vi.stubGlobal('navigator', { onLine: true })
+
+    const plugin = new ConnectionWeb()
+    await plugin.start()
+    await plugin.removeAllListeners()
+
+    expect(removeEventListener).toHaveBeenCalledWith('online', expect.any(Function))
+    expect(removeEventListener).toHaveBeenCalledWith('offline', expect.any(Function))
   })
 
   it('reports permissions as granted', async () => {
