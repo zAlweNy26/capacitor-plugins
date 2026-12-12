@@ -3,7 +3,7 @@
 Get access to every info about the device battery!
 
 Supported Android version: `24+`\
-Supported iOS version: `Not supported`\
+Supported iOS version: `15.0+ (partial support)`\
 Supported Browsers: `Chromium-based only (Battery Status API; not Baseline)`
 
 ## Install
@@ -13,19 +13,15 @@ npm install @danyalwe/capacitor-battery
 npx cap sync
 ```
 
-## Todos
-
-- [ ] Add support for iOS
-
 ## Supported methods
 
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
-| getInfos           | ✅      | ❌  | ✅  |
-| start              | ✅      | ❌  | ✅  |
-| stop               | ✅      | ❌  | ✅  |
-| addListener        | ✅      | ❌  | ✅  |
-| removeAllListeners | ✅      | ❌  | ✅  |
+| getInfos           | ✅      | ✅  | ✅  |
+| start              | ✅      | ✅  | ✅  |
+| stop               | ✅      | ✅  | ✅  |
+| addListener        | ✅      | ✅  | ✅  |
+| removeAllListeners | ✅      | ✅  | ✅  |
 
 ## Supported properties
 
@@ -40,15 +36,27 @@ npx cap sync
 | **`amperage`**        | ✅      | ❌  | ❌  |
 | **`wattage`**         | ✅      | ❌  | ❌  |
 | **`health`**          | ✅      | ❌  | ❌  |
-| **`status`**          | ✅      | ❌  | ✅  |
-| **`chargeMode`**      | ✅      | ❌  | ❌  |
-| **`level`**           | ✅      | ❌  | ✅  |
-| **`hasBattery`**      | ✅      | ❌  | ⚠️  |
-| **`isCharging`**      | ✅      | ❌  | ✅  |
-| **`chargingTime`**    | ❌      | ❌  | ✅  |
-| **`dischargingTime`** | ❌      | ❌  | ✅  |
+| **`status`**          | ✅      | ✅  | ✅  |
+| **`chargeMode`**      | ✅      | ⚠️  | ❌  |
+| **`level`**           | ✅      | ✅  | ✅  |
+| **`hasBattery`**      | ✅      | ✅  | ⚠️  |
+| **`isCharging`**      | ✅      | ✅  | ✅  |
+| **`chargingTime`**    | ❌      | ⚠️  | ✅  |
+| **`dischargingTime`** | ❌      | ⚠️  | ✅  |
 
-⚠️: Approximate browser heuristic.
+⚠️: Limited or approximate value; see the platform notes.
+
+## iOS notes
+
+- Uses only public `UIDevice` battery APIs available since iOS 15. No private APIs or entitlements are required.
+- `level` is `batteryLevel × 100`, rounded and clamped to `0–100`. Devices and simulators that report an unknown level (`-1`) produce `0`.
+- `isCharging` is `true` for the `charging` and `full` states. `status` maps to `CHARGING`, `FULL`, `DISCHARGING` for the unplugged state, or `UNKNOWN`.
+- `chargeMode` cannot distinguish AC, USB, dock or wireless charging: it is `NONE` when unplugged and `UNKNOWN` otherwise.
+- `chargingTime` and `dischargingTime` are always `0` because iOS exposes no public estimate.
+- `totalCapacity` is `0` and `technology` is `"Unknown"` because iOS exposes no public API for them.
+- `hasBattery` is `batteryLevel >= 0`; simulators often report `-1`, so they return `false`.
+- `currentCapacity`, `realPercentage`, `temperature`, `voltage`, `amperage`, `wattage` and `health` are unavailable on iOS and omitted from `batteryChange` events.
+- `start()` enables battery monitoring, emits an initial `batteryChange` reading, then emits on every level or state change. `stop()` and `removeAllListeners()` remove observers and disable monitoring.
 
 ## Web notes
 

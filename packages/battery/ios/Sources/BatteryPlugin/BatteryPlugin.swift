@@ -14,7 +14,9 @@ public class BatteryPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]
-    private let implementation = Battery()
+    private lazy var implementation = Battery { [weak self] data in
+        self?.notifyListeners(Battery.batteryChangeEvent, data: data, retainUntilConsumed: true)
+    }
 
     @objc func getInfos(_ call: CAPPluginCall) {
         call.resolve(implementation.getInfos())
@@ -28,5 +30,10 @@ public class BatteryPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func stop(_ call: CAPPluginCall) {
         implementation.stop()
         call.resolve()
+    }
+
+    @objc override public func removeAllListeners(_ call: CAPPluginCall) {
+        implementation.stop()
+        super.removeAllListeners(call)
     }
 }
