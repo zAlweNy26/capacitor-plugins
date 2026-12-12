@@ -4,7 +4,7 @@ Get access to every info about the device software and hardware!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `Chromium-based`
+Supported Browsers: `All browsers (extended details in Chromium-based only)`
 
 ## Install
 
@@ -45,10 +45,10 @@ await SystemInfo.stop()
 | Name               | Android | iOS | Web |
 | :----------------- | :------ | :-- | :-- |
 | getInfos           | ✅      | ❌  | ✅  |
-| start              | ✅      | ❌  | ❌  |
-| stop               | ✅      | ❌  | ❌  |
-| addListener        | ✅      | ❌  | ❌  |
-| removeAllListeners | ✅      | ❌  | ❌  |
+| start              | ✅      | ❌  | ✅  |
+| stop               | ✅      | ❌  | ✅  |
+| addListener        | ✅      | ❌  | ✅  |
+| removeAllListeners | ✅      | ❌  | ✅  |
 
 ## Supported properties
 
@@ -57,35 +57,47 @@ await SystemInfo.stop()
 | **`osName`**            | ✅      | ❌  | ✅  |
 | **`osVersion`**         | ✅      | ❌  | ✅  |
 | **`brandName`**         | ✅      | ❌  | ✅  |
-| **`sdkVersion`**        | ✅      | ❌  | ❌  |
-| **`sdkName`**           | ✅      | ❌  | ❌  |
+| **`sdkVersion`**        | ✅      | ❌  | ⚠️  |
+| **`sdkName`**           | ✅      | ❌  | ⚠️  |
 | **`securityPatch`**     | ✅      | ❌  | ❌  |
 | **`uiVersion`**         | ✅      | ❌  | ❌  |
 | **`deviceID`**          | ✅      | ❌  | ❌  |
 | **`boardName`**         | ✅      | ❌  | ❌  |
 | **`bootloaderVersion`** | ✅      | ❌  | ❌  |
-| **`supportedABIs`**     | ✅      | ❌  | ❌  |
+| **`supportedABIs`**     | ✅      | ❌  | ⚠️  |
 
 | HardwareInfos       | Android | iOS | Web |
 | :------------------ | :------ | :-- | :-- |
 | **`manufacturer`**  | ✅      | ❌  | ✅  |
 | **`features`**      | ✅      | ❌  | ✅  |
 | **`totalCores`**    | ✅      | ❌  | ✅  |
-| **`totalRAM`**      | ✅      | ❌  | ✅  |
+| **`totalRAM`**      | ✅      | ❌  | ⚠️  |
 | **`totalHDD`**      | ✅      | ❌  | ⚠️  |
 | **`totalSD`**       | ✅      | ❌  | ❌  |
-| **`modelID`**       | ✅      | ❌  | ❌  |
+| **`modelID`**       | ✅      | ❌  | ⚠️  |
 | **`modelCodeName`** | ✅      | ❌  | ❌  |
 | **`cpuModel`**      | ✅      | ❌  | ❌  |
 | **`cpuCores`**      | ✅      | ❌  | ❌  |
 
-⚠️: Not real total, it's the available
-
 | RuntimeInfos  | Android | iOS | Web |
 | :------------ | :------ | :-- | :-- |
-| **`usedRAM`** | ✅      | ❌  | ❌  |
-| **`usedHDD`** | ✅      | ❌  | ❌  |
+| **`usedRAM`** | ✅      | ❌  | ⚠️  |
+| **`usedHDD`** | ✅      | ❌  | ⚠️  |
 | **`usedSD`**  | ✅      | ❌  | ❌  |
+
+✅: Reported directly or through a close browser equivalent.\
+⚠️: Approximate; see Web notes.\
+❌: Not available to browsers.
+
+## Web notes
+
+- Static information uses `navigator.userAgentData` where available (Chromium, secure context) and falls back to the `platform` package.
+- `totalRAM` is converted from `navigator.deviceMemory` (GiB) to bytes, but browsers cap and round the value. `navigator.deviceMemory` is Chromium-only; other browsers report `0`.
+- `totalHDD` is the storage quota available to the origin (`navigator.storage.estimate().quota`), not the physical disk size. `storage.estimate()` requires Safari 17+; older Safari reports `0`. Firefox reports a group quota rather than an origin-specific quota.
+- Runtime monitoring polls once per second and skips overlapping polls. `usedHDD` is the origin's storage usage, not device-wide disk usage. `usedRAM` is the JS heap size from the non-standard Chromium `performance.memory` API, not device RAM (0 in other browsers). `usedSD` is always `0`.
+- `sdkVersion`, `sdkName` and `supportedABIs` are derived from Chromium Android user-agent data; `modelID` is available on Android Chromium.
+- Features are detected from available browser APIs. `wifi` and `ethernet` reflect the current connection type. `bluetoothLowEnergy` is reported when Web Bluetooth is available. `fingerprint` and `face` cannot be distinguished, so they are not reported.
+- Fields not exposed by browsers: `securityPatch`, `uiVersion`, `deviceID`, `boardName`, `bootloaderVersion`, `modelCodeName`, `cpuModel`, `cpuCores` and `totalSD`.
 
 ## API
 
