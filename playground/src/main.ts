@@ -132,9 +132,7 @@ async function testSystemInfo(): Promise<void> {
     await SystemInfo.removeAllListeners()
     render(m('removeAllListeners()'), 'All listeners removed')
   }
-  catch (e) {
-    render(m('start/listen/stop'), 'Live monitoring not available in browser — static info shown above')
-  }
+  catch (e) { renderError(m('start/listen/stop'), e) }
 }
 
 // ── Connection ───────────────────────────────────────────────
@@ -167,7 +165,7 @@ async function testConnection(): Promise<void> {
     await Connection.addListener('connectionChange', (event) => {
       render(m('connectionChange event'), event)
     })
-    render(m("addListener('connectionChange')"), 'Listening')
+    render(m(`addListener('connectionChange')`), 'Listening')
   }
   catch (e) { renderError(m('start/listen'), e) }
 }

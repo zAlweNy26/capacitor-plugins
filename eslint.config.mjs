@@ -2,7 +2,7 @@ import antfu from '@antfu/eslint-config'
 
 export default antfu({
   type: 'lib',
-  ignores: ['**/README.md'],
+  ignores: ['**/README.md', '**/.build/**'],
   stylistic: {
     indent: 2,
     quotes: 'single',
