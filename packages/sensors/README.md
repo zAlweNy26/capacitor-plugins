@@ -3,7 +3,7 @@
 Get access to every sensor present in the device!
 
 Supported Android version: `24+`\
-Supported iOS version: `Not supported`\
+Supported iOS version: `15.0+`\
 Supported Browsers: `Chromium-based (Generic Sensor API; not Baseline); motion/orientation fallbacks in other browsers`
 
 ## Install
@@ -23,6 +23,13 @@ If you want to use the **`STEP_COUNTER`** or **`STEP_DETECTOR`** sensor, you nee
 
 ```xml
 <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+```
+
+On iOS, sensors backed by Core Motion (accelerometer, gyroscope, magnetometer, rotation vectors, orientation, pressure, pedometer and motion activity) require the `NSMotionUsageDescription` key in your app's `Info.plist`:
+
+```xml
+<key>NSMotionUsageDescription</key>
+<string>This app uses motion data to read the device sensors.</string>
 ```
 
 ## Example
@@ -47,54 +54,63 @@ Sensors.addListener('ACCELEROMETER', (data) => {
 await Sensors.stop({ type: 'ACCELEROMETER' })
 ```
 
-## Todos
-
-- [ ] Add support for iOS
-
 ## Supported methods
 
 | Name                | Android | iOS | Web |
 | :------------------ | :------ | :-- | :-- |
-| init                | ✅      | ❌  | ✅  |
-| getAvailableSensors | ✅      | ❌  | ✅  |
-| start               | ✅      | ❌  | ✅  |
-| stop                | ✅      | ❌  | ✅  |
-| addListener         | ✅      | ❌  | ✅  |
-| removeAllListeners  | ✅      | ❌  | ✅  |
-| checkPermissions    | ✅      | ❌  | ✅  |
-| requestPermissions  | ✅      | ❌  | ✅  |
+| init                | ✅      | ✅  | ✅  |
+| getAvailableSensors | ✅      | ✅  | ✅  |
+| start               | ✅      | ✅  | ✅  |
+| stop                | ✅      | ✅  | ✅  |
+| addListener         | ✅      | ✅  | ✅  |
+| removeAllListeners  | ✅      | ✅  | ✅  |
+| checkPermissions    | ✅      | ✅  | ✅  |
+| requestPermissions  | ✅      | ✅  | ✅  |
 
 ## Supported sensors
 
 | Sensors                           | Android | iOS | Web |
 | :-------------------------------- | :------ | :-- | :-- |
-| **`MOTION_DETECTOR`**             | ✅      | ❌  | ⚠️  |
-| **`LINEAR_ACCELERATION`**         | ✅      | ❌  | ✅  |
-| **`MAGNETOMETER`**                | ✅      | ❌  | ⚠️  |
-| **`GRAVITY`**                     | ✅      | ❌  | ✅  |
-| **`GYROSCOPE`**                   | ✅      | ❌  | ✅  |
+| **`MOTION_DETECTOR`**             | ✅      | ✅  | ⚠️  |
+| **`LINEAR_ACCELERATION`**         | ✅      | ✅  | ✅  |
+| **`MAGNETOMETER`**                | ✅      | ✅  | ⚠️  |
+| **`GRAVITY`**                     | ✅      | ✅  | ✅  |
+| **`GYROSCOPE`**                   | ✅      | ✅  | ✅  |
 | **`AMBIENT_LIGHT`**               | ✅      | ❌  | ⚠️  |
-| **`ACCELEROMETER`**               | ✅      | ❌  | ✅  |
-| **`ABSOLUTE_ORIENTATION`**        | ✅      | ❌  | ⚠️  |
-| **`RELATIVE_ORIENTATION`**        | ✅      | ❌  | ✅  |
+| **`ACCELEROMETER`**               | ✅      | ✅  | ✅  |
+| **`ABSOLUTE_ORIENTATION`**        | ✅      | ✅  | ⚠️  |
+| **`RELATIVE_ORIENTATION`**        | ✅      | ✅  | ✅  |
 | **`TEMPERATURE`**                 | ✅      | ❌  | ❌  |
-| **`GAME_ROTATION_VECTOR`**        | ✅      | ❌  | ⚠️  |
-| **`GEOMAGNETIC_ROTATION_VECTOR`** | ✅      | ❌  | ⚠️  |
+| **`GAME_ROTATION_VECTOR`**        | ✅      | ✅  | ⚠️  |
+| **`GEOMAGNETIC_ROTATION_VECTOR`** | ✅      | ✅  | ⚠️  |
 | **`HEART_BEAT`**                  | ✅      | ❌  | ❌  |
 | **`HEART_RATE`**                  | ✅      | ❌  | ❌  |
 | **`POSE_6DOF`**                   | ✅      | ❌  | ❌  |
-| **`PRESSURE`**                    | ✅      | ❌  | ❌  |
-| **`PROXIMITY`**                   | ✅      | ❌  | ❌  |
+| **`PRESSURE`**                    | ✅      | ✅  | ❌  |
+| **`PROXIMITY`**                   | ✅      | ✅  | ❌  |
 | **`RELATIVE_HUMIDITY`**           | ✅      | ❌  | ❌  |
-| **`ROTATION_VECTOR`**             | ✅      | ❌  | ⚠️  |
-| **`SIGNIFICANT_MOTION`**          | ✅      | ❌  | ⚠️  |
-| **`STATIONARY_DETECTOR`**         | ✅      | ❌  | ⚠️  |
-| **`STEP_COUNTER`**                | ✅      | ❌  | ⚠️  |
-| **`STEP_DETECTOR`**               | ✅      | ❌  | ⚠️  |
+| **`ROTATION_VECTOR`**             | ✅      | ✅  | ⚠️  |
+| **`SIGNIFICANT_MOTION`**          | ✅      | ✅  | ⚠️  |
+| **`STATIONARY_DETECTOR`**         | ✅      | ✅  | ⚠️  |
+| **`STEP_COUNTER`**                | ✅      | ✅  | ⚠️  |
+| **`STEP_DETECTOR`**               | ✅      | ✅  | ⚠️  |
 
-✅: Available through the Generic Sensor API or browser motion/orientation events.\
+✅: Available on the platform (Android sensors, iOS Core Motion/UIDevice, or browser APIs).\
 ⚠️: Limited on the web: approximated from other events or requiring a Chromium flag; see Web notes.\
-❌: No standard browser API.
+❌: No public API on the platform.
+
+## iOS notes
+
+- iOS 15+ is supported through Core Motion and `UIDevice`. `getAvailableSensors()` checks framework and hardware availability, so results vary by device (for example, iPads have no proximity sensor and some devices have no barometer). If a supported sensor's hardware is unavailable, `init()` resolves to `undefined`, like Android. The proximity availability check briefly enables proximity monitoring, which can blank the screen even if you do not use `PROXIMITY`.
+- Each active Core Motion sensor owns its own `CMMotionManager`; this is intentional so sensors that need different attitude reference frames can run concurrently.
+- Motion & Fitness permission is required for `PRESSURE`, `STEP_COUNTER`, `STEP_DETECTOR`, `MOTION_DETECTOR`, `SIGNIFICANT_MOTION` and `STATIONARY_DETECTOR`. Add `NSMotionUsageDescription` to `Info.plist` and call `requestPermissions()` before starting them. No entitlement is required.
+- `ACCELEROMETER`, `GRAVITY` and `LINEAR_ACCELERATION` are converted from Core Motion `g` values to m/s² and sign-flipped to match Android's convention (a device at rest face up reports `+9.80665` on `z` on both platforms). `GYROSCOPE` is in rad/s, `MAGNETOMETER` in µT and `PRESSURE` in hPa (converted from kPa).
+- Rotation-vector sensors emit quaternions `[x, y, z, w]`: `ROTATION_VECTOR` uses Core Motion's arbitrary-corrected frame, `GAME_ROTATION_VECTOR` the arbitrary frame and `GEOMAGNETIC_ROTATION_VECTOR` the magnetic-north frame. `ABSOLUTE_ORIENTATION` and `RELATIVE_ORIENTATION` both use the magnetic-north frame and emit Euler angles `[azimuth, pitch, roll]` in radians like Android, remapping Core Motion's yaw/pitch to Android's convention (`azimuth = -yaw - π/2` wrapped to [-π, π], `pitch = -pitch`, `roll` unchanged); the web implementation emits quaternions for orientation sensors instead.
+- `delay` maps to Core Motion update intervals: `FASTEST` 10 ms, `GAME` 20 ms, `UI` 62.5 ms and `NORMAL` 200 ms. Event-driven sensors (pressure, pedometer, motion activity and proximity) ignore `delay`.
+- `init()` omits `infos` and events omit `accuracy` because Core Motion does not expose public sensor metadata or per-reading accuracy.
+- `timestamp` is in nanoseconds since boot. Core Motion data uses the sample timestamp; pedometer and proximity events use the current uptime when delivered.
+- `STEP_COUNTER` is cumulative for each `start()` session. `STEP_DETECTOR` reports the number of steps since the previous update. `MOTION_DETECTOR`, `SIGNIFICANT_MOTION` and `STATIONARY_DETECTOR` are approximated from `CMMotionActivity` changes and emit `[1]` when their trigger is detected; `SIGNIFICANT_MOTION` emits once per `start()`.
+- Enabling `PROXIMITY` can blank or lock the screen while the sensor is covered, because iOS treats it like a phone call. `AMBIENT_LIGHT`, `TEMPERATURE`, `HEART_BEAT`, `HEART_RATE`, `RELATIVE_HUMIDITY` and `POSE_6DOF` have no public iOS API and reject `init()` with an error.
 
 ## Web notes
 

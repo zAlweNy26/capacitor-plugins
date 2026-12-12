@@ -17,11 +17,24 @@ public class SensorsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
     ]
-    private let implementation = Sensors()
+    private lazy var implementation = Sensors(notify: { [weak self] type, data in
+        DispatchQueue.main.async {
+            self?.notifyListeners(type.rawValue, data: data, retainUntilConsumed: true)
+        }
+    })
 
     @objc(init:)
     public func initialize(_ call: CAPPluginCall) {
-        call.resolve(implementation.initSensor(call))
+        do {
+            let result = try implementation.initSensor(type: call.getString("type"), delay: call.getString("delay"))
+            if let result {
+                call.resolve(result)
+            } else {
+                call.resolve()
+            }
+        } catch {
+            call.reject(error.localizedDescription)
+        }
     }
 
     @objc func getAvailableSensors(_ call: CAPPluginCall) {
@@ -33,16 +46,31 @@ public class SensorsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc override public func requestPermissions(_ call: CAPPluginCall) {
-        call.resolve(implementation.getPermissions())
+        implementation.requestPermissions { status in
+            call.resolve(status)
+        }
     }
 
     @objc func start(_ call: CAPPluginCall) {
-        implementation.start()
-        call.resolve()
+        do {
+            try implementation.start(type: call.getString("type"))
+            call.resolve()
+        } catch {
+            call.reject(error.localizedDescription)
+        }
     }
 
     @objc func stop(_ call: CAPPluginCall) {
-        implementation.stop()
-        call.resolve()
+        do {
+            try implementation.stop(type: call.getString("type"))
+            call.resolve()
+        } catch {
+            call.reject(error.localizedDescription)
+        }
+    }
+
+    @objc override public func removeAllListeners(_ call: CAPPluginCall) {
+        implementation.removeAll()
+        super.removeAllListeners(call)
     }
 }
