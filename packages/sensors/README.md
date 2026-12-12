@@ -4,7 +4,7 @@ Get access to every sensor present in the device!
 
 Supported Android version: `24+`\
 Supported iOS version: `Not supported`\
-Supported Browsers: `Chromium-based`
+Supported Browsers: `Chromium-based (Generic Sensor API; not Baseline); motion/orientation fallbacks in other browsers`
 
 ## Install
 
@@ -61,35 +61,54 @@ await Sensors.stop({ type: 'ACCELEROMETER' })
 | stop                | ✅      | ❌  | ✅  |
 | addListener         | ✅      | ❌  | ✅  |
 | removeAllListeners  | ✅      | ❌  | ✅  |
+| checkPermissions    | ✅      | ❌  | ✅  |
 | requestPermissions  | ✅      | ❌  | ✅  |
 
 ## Supported sensors
 
 | Sensors                           | Android | iOS | Web |
 | :-------------------------------- | :------ | :-- | :-- |
-| **`MOTION_DETECTOR`**             | ✅      | ❌  | ✅  |
+| **`MOTION_DETECTOR`**             | ✅      | ❌  | ⚠️  |
 | **`LINEAR_ACCELERATION`**         | ✅      | ❌  | ✅  |
-| **`MAGNETOMETER`**                | ✅      | ❌  | ✅  |
+| **`MAGNETOMETER`**                | ✅      | ❌  | ⚠️  |
 | **`GRAVITY`**                     | ✅      | ❌  | ✅  |
 | **`GYROSCOPE`**                   | ✅      | ❌  | ✅  |
-| **`AMBIENT_LIGHT`**               | ✅      | ❌  | ✅  |
+| **`AMBIENT_LIGHT`**               | ✅      | ❌  | ⚠️  |
 | **`ACCELEROMETER`**               | ✅      | ❌  | ✅  |
-| **`ABSOLUTE_ORIENTATION`**        | ✅      | ❌  | ✅  |
+| **`ABSOLUTE_ORIENTATION`**        | ✅      | ❌  | ⚠️  |
 | **`RELATIVE_ORIENTATION`**        | ✅      | ❌  | ✅  |
 | **`TEMPERATURE`**                 | ✅      | ❌  | ❌  |
-| **`GAME_ROTATION_VECTOR`**        | ✅      | ❌  | ❌  |
-| **`GEOMAGNETIC_ROTATION_VECTOR`** | ✅      | ❌  | ❌  |
+| **`GAME_ROTATION_VECTOR`**        | ✅      | ❌  | ⚠️  |
+| **`GEOMAGNETIC_ROTATION_VECTOR`** | ✅      | ❌  | ⚠️  |
 | **`HEART_BEAT`**                  | ✅      | ❌  | ❌  |
 | **`HEART_RATE`**                  | ✅      | ❌  | ❌  |
 | **`POSE_6DOF`**                   | ✅      | ❌  | ❌  |
 | **`PRESSURE`**                    | ✅      | ❌  | ❌  |
 | **`PROXIMITY`**                   | ✅      | ❌  | ❌  |
 | **`RELATIVE_HUMIDITY`**           | ✅      | ❌  | ❌  |
-| **`ROTATION_VECTOR`**             | ✅      | ❌  | ❌  |
-| **`SIGNIFICANT_MOTION`**          | ✅      | ❌  | ❌  |
-| **`STATIONARY_DETECTOR`**         | ✅      | ❌  | ❌  |
-| **`STEP_COUNTER`**                | ✅      | ❌  | ❌  |
-| **`STEP_DETECTOR`**               | ✅      | ❌  | ❌  |
+| **`ROTATION_VECTOR`**             | ✅      | ❌  | ⚠️  |
+| **`SIGNIFICANT_MOTION`**          | ✅      | ❌  | ⚠️  |
+| **`STATIONARY_DETECTOR`**         | ✅      | ❌  | ⚠️  |
+| **`STEP_COUNTER`**                | ✅      | ❌  | ⚠️  |
+| **`STEP_DETECTOR`**               | ✅      | ❌  | ⚠️  |
+
+✅: Available through the Generic Sensor API or browser motion/orientation events.\
+⚠️: Limited on the web: approximated from other events or requiring a Chromium flag; see Web notes.\
+❌: No standard browser API.
+
+## Web notes
+
+- Chromium browsers can use the Generic Sensor API, which is not Baseline. `AMBIENT_LIGHT` and `MAGNETOMETER` additionally require the Chromium `#enable-generic-sensor-extra-classes` flag. Other browsers use `devicemotion` and `deviceorientation` fallbacks when available.
+- A secure context is required; `AMBIENT_LIGHT`, `MAGNETOMETER` and orientation sensors can be blocked by Permissions Policy.
+- `ABSOLUTE_ORIENTATION` and `GEOMAGNETIC_ROTATION_VECTOR` emit only when the orientation event reports `absolute: true` (or `deviceorientationabsolute` is available). Safari may report these sensors as available but not emit data. `ROTATION_VECTOR` falls back to relative orientation.
+- `delay` is mapped to a target frequency: `FASTEST` uncapped, `GAME` 50 Hz, `UI` ~16 Hz and `NORMAL` 5 Hz.
+- `getAvailableSensors()` reports API availability, not physical hardware.
+- `init()` omits `infos` on the web because browsers do not expose sensor metadata. `accuracy` is always `0`.
+- `timestamp` is reported in nanoseconds, like Android, but based on the browser page timeline rather than device boot time.
+- `MOTION_DETECTOR`, `SIGNIFICANT_MOTION`, `STATIONARY_DETECTOR`, `STEP_DETECTOR` and `STEP_COUNTER` are derived heuristically from accelerometer data. Step counts start from page load and are approximate.
+- Rotation vectors are derived from orientation events. `TEMPERATURE`, `PRESSURE`, `PROXIMITY`, `RELATIVE_HUMIDITY`, `POSE_6DOF`, `HEART_BEAT` and `HEART_RATE` have no standard web API. Heart rate would require Web Bluetooth with a user-selected device, which is not implemented.
+- On iOS, motion/orientation permission must be requested from a user gesture with `requestPermissions()` before starting a sensor. Pass `{ type }` to request only the permission needed for that sensor and avoid sequential motion/orientation prompts. Chrome 151+ also exposes `requestPermission()`; other browsers may not.
+- Generic sensor construction can fail because of Permissions Policy or unavailable hardware; `start()` rejects with a descriptive error. A sensor `error` event stops that sensor.
 
 ## API
 
