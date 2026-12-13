@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-systeminfo@1.0.2...capacitor-systeminfo@1.1.0) (2026-12-13)
+
+
+### Features
+
+* **systeminfo:** add iOS support ([5ea265c](https://github.com/zAlweNy26/capacitor-plugins/commit/5ea265caed1175b56fedba15a87c46835223b998))
+* **systeminfo:** add web runtime monitoring and system info ([658bbfc](https://github.com/zAlweNy26/capacitor-plugins/commit/658bbfc22ddf9e428685b5e9496b9d0dd6fcadf8))
+
 ## [1.0.2](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-systeminfo@1.0.1...capacitor-systeminfo@1.0.2) (2026-12-12)
 
 
