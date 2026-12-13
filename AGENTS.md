@@ -4,9 +4,10 @@
 
 This project targets **Baseline Widely Available** for web implementations.
 
-Capacitor 8 supports iOS 15+, Android 7+ (Chrome WebView 60+), and modern
-Chrome, Firefox, Safari, and Edge. Because iOS 15 is below the Baseline floor
-for a few APIs, web plugins must degrade gracefully when those APIs are absent:
+Capacitor 9 supports iOS 16+, Android 8+ (API 26, Chrome WebView 60+), and
+modern Chrome, Firefox, Safari, and Edge. Because some of these APIs are newer
+than the minimum supported iOS version, web plugins must degrade gracefully
+when those APIs are absent:
 
 - `navigator.permissions` (Safari 16+)
 - `navigator.storage.estimate()` (Safari 17+)
