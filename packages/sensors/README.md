@@ -2,8 +2,8 @@
 
 Get access to every sensor present in the device!
 
-Supported Android version: `24+`\
-Supported iOS version: `15.0+`\
+Supported Android version: `26+`\
+Supported iOS version: `16.0+`\
 Supported Browsers: `Chromium-based (Generic Sensor API; not Baseline); motion/orientation fallbacks in other browsers`
 
 ## Install
@@ -101,7 +101,7 @@ await Sensors.stop({ type: 'ACCELEROMETER' })
 
 ## iOS notes
 
-- iOS 15+ is supported through Core Motion and `UIDevice`. `getAvailableSensors()` checks framework and hardware availability, so results vary by device (for example, iPads have no proximity sensor and some devices have no barometer). If a supported sensor's hardware is unavailable, `init()` resolves to `undefined`, like Android. The proximity availability check briefly enables proximity monitoring, which can blank the screen even if you do not use `PROXIMITY`.
+- iOS 16+ is supported through Core Motion and `UIDevice`. `getAvailableSensors()` checks framework and hardware availability, so results vary by device (for example, iPads have no proximity sensor and some devices have no barometer). If a supported sensor's hardware is unavailable, `init()` resolves to `undefined`, like Android. The proximity availability check briefly enables proximity monitoring, which can blank the screen even if you do not use `PROXIMITY`.
 - Each active Core Motion sensor owns its own `CMMotionManager`; this is intentional so sensors that need different attitude reference frames can run concurrently.
 - Motion & Fitness permission is required for `PRESSURE`, `STEP_COUNTER`, `STEP_DETECTOR`, `MOTION_DETECTOR`, `SIGNIFICANT_MOTION` and `STATIONARY_DETECTOR`. Add `NSMotionUsageDescription` to `Info.plist` and call `requestPermissions()` before starting them. No entitlement is required.
 - `ACCELEROMETER`, `GRAVITY` and `LINEAR_ACCELERATION` are converted from Core Motion `g` values to m/s² and sign-flipped to match Android's convention (a device at rest face up reports `+9.80665` on `z` on both platforms). `GYROSCOPE` is in rad/s, `MAGNETOMETER` in µT and `PRESSURE` in hPa (converted from kPa).
