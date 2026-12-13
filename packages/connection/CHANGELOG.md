@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-connection@1.1.0...capacitor-connection@1.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **connection:** requires Capacitor 9, iOS 16+ and Android 8+ (API 26).
+
+### Features
+
+* **connection:** upgrade to Capacitor 9 and raise platform baselines ([b58adcc](https://github.com/zAlweNy26/capacitor-plugins/commit/b58adcc723230a91cd3b1e77ee30a078207e00a0))
+
 ## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-connection@1.0.0...capacitor-connection@1.1.0) (2026-12-13)
 
 
