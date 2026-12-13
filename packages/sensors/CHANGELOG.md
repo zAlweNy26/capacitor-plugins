@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.1.0...capacitor-sensors@1.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sensors:** requires Capacitor 9, iOS 16+ and Android 8+ (API 26).
+
+### Features
+
+* **sensors:** upgrade to Capacitor 9 and raise platform baselines ([d7fecfc](https://github.com/zAlweNy26/capacitor-plugins/commit/d7fecfc196c5aee26e4f103cc546c5312c9d63a2))
+
 ## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.0.3...capacitor-sensors@1.1.0) (2026-12-13)
 
 
