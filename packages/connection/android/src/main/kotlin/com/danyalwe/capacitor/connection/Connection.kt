@@ -132,10 +132,10 @@ class Connection(
         val sims = JSArray()
         if (telephonyManager == null) return sims
 
-        val totSim = when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> telephonyManager.activeModemCount
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> telephonyManager.phoneCount
-            else -> 1
+        val totSim = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            telephonyManager.activeModemCount
+        } else {
+            telephonyManager.phoneCount
         }
         val subscriptions = getSubscriptions()
         val signalLevel = getSignalLevel()
@@ -143,7 +143,7 @@ class Connection(
 
         for (i in 0 until totSim) {
             val sim = JSObject()
-            val state = if (totSim > 1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val state = if (totSim > 1) {
                 telephonyManager.getSimState(i)
             } else {
                 telephonyManager.simState
@@ -173,8 +173,6 @@ class Connection(
     }
 
     private fun getSubscriptions(): List<SubscriptionInfo> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) return emptyList()
-
         val subscriptionManager = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? SubscriptionManager
             ?: return emptyList()
 
