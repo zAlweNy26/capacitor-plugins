@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.0.3...capacitor-sensors@1.1.0) (2026-12-13)
+
+
+### Features
+
+* **sensors:** add cross-browser sensor fallbacks and permissions ([e235af3](https://github.com/zAlweNy26/capacitor-plugins/commit/e235af3fa5f4c5d3bc696f586ed2e0fce8b299c2))
+* **sensors:** add iOS support ([cda2cdd](https://github.com/zAlweNy26/capacitor-plugins/commit/cda2cddd2493b8b7f744ac51fd03b14f00eb2282))
+
 ## [1.0.3](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.0.2...capacitor-sensors@1.0.3) (2026-12-12)
 
 
