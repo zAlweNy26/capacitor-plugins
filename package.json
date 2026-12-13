@@ -1,7 +1,11 @@
 {
   "type": "module",
   "private": true,
-  "workspaces": ["packages/*", "playground", "docs"],
+  "workspaces": [
+    "packages/*",
+    "playground",
+    "docs"
+  ],
   "scripts": {
     "build": "tsdown",
     "test": "for pkg in packages/*/; do (cd \"$pkg\" && bun run test); done",
