@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.1.0...capacitor-battery@1.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **battery:** requires Capacitor 9, iOS 16+ and Android 8+ (API 26).
+
+### Features
+
+* **battery:** upgrade to Capacitor 9 and raise platform baselines ([ba1fac6](https://github.com/zAlweNy26/capacitor-plugins/commit/ba1fac6d3c3a0086cffa54ba23f868880318f2b7))
+
 ## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.0.1...capacitor-battery@1.1.0) (2026-12-13)
 
 
