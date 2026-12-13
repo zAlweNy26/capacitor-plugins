@@ -2,8 +2,8 @@
 
 Get access to every info about the device battery!
 
-Supported Android version: `24+`\
-Supported iOS version: `15.0+ (partial support)`\
+Supported Android version: `26+`\
+Supported iOS version: `16.0+ (partial support)`\
 Supported Browsers: `Chromium-based only (Battery Status API; not Baseline)`
 
 ## Install
