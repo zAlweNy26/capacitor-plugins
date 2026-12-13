@@ -48,7 +48,7 @@ This checks Prettier and SwiftLint. Linting of TypeScript code (ESLint) is handl
 Publishing is automated via GitHub Actions and is not done manually with `npm publish`.
 
 1. From the repo root, run this plugin's release script (e.g. `bun run release:sensors`), which uses `commit-and-tag-version` to bump the version, update `CHANGELOG.md`, and create a git tag.
-1. Push the tag: `git push --follow-tags`.
-1. Pushing a tag matching `capacitor-*@*` triggers the `release.yml` GitHub Actions workflow, which builds from the repo root and publishes this plugin to npm via [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — no npm token or manual `npm publish` needed.
+1. Push the release commit and tags: `git push --follow-tags`.
+1. Pushing `main` with tags triggers the `release.yml` GitHub Actions workflow, which builds from the repo root and publishes every package whose release tag is present and not already on npm via [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — no npm token or manual `npm publish` needed.
 
 > **Note**: The [`files`](https://docs.npmjs.com/cli/v7/configuring-npm/package-json#files) array in `package.json` specifies which files get published. If you rename files/directories or add files elsewhere, you may need to update it.

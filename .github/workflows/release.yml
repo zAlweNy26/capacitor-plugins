@@ -2,13 +2,14 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags:
       - 'capacitor-*@*'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag to publish (e.g. capacitor-sensors@1.0.2)'
-        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -19,68 +20,85 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: oven-sh/setup-bun@v2
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-      - run: bun install
-      - name: Extract package info from tag
-        id: package
+      - name: Find release tags
+        id: releases
         run: |
-          TAG=${{ github.event.inputs.tag || '' }}
-          if [ -z "$TAG" ]; then
-            TAG=${GITHUB_REF#refs/tags/}
+          set -euo pipefail
+          RELEASES=/tmp/releases.txt
+          : > "$RELEASES"
+          for PKG_DIR in packages/*/; do
+            FOLDER=${PKG_DIR%/}
+            FOLDER=${FOLDER##*/}
+            NAME=$(node -p "require('./${PKG_DIR}package.json').name")
+            VERSION=$(node -p "require('./${PKG_DIR}package.json').version")
+            TAG="capacitor-${FOLDER}@${VERSION}"
+            if ! git rev-parse --verify --quiet "refs/tags/${TAG}" >/dev/null; then
+              echo "Skipping ${NAME}: tag ${TAG} does not exist"
+              continue
+            fi
+            if ! git merge-base --is-ancestor "${TAG}^{commit}" HEAD; then
+              echo "Skipping ${NAME}: tag ${TAG} is not on main"
+              continue
+            fi
+            echo "${FOLDER} ${NAME} ${VERSION} ${TAG}" >> "$RELEASES"
+          done
+          if [ -s "$RELEASES" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
           fi
-          PKG_NAME=${TAG%@*}
-          TAG_VERSION=${TAG##*@}
-          FOLDER=${PKG_NAME#capacitor-}
-          echo "folder=$FOLDER" >> $GITHUB_OUTPUT
-          echo "version=$TAG_VERSION" >> $GITHUB_OUTPUT
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-      - name: Verify tag version matches package.json
-        run: |
-          PKG_VERSION=$(node -p "require('./packages/${{ steps.package.outputs.folder }}/package.json').version")
-          if [ "$PKG_VERSION" != "${{ steps.package.outputs.version }}" ]; then
-            echo "Version mismatch: tag=${{ steps.package.outputs.version }} package.json=$PKG_VERSION"
-            exit 1
-          fi
-      - name: Build
-        run: bun run build
-      - name: Publish
-        run: |
-          FOLDER="${{ steps.package.outputs.folder }}"
-          VERSION="${{ steps.package.outputs.version }}"
-          NAME=$(node -p "require('./packages/' + process.argv[1] + '/package.json').name" "$FOLDER")
-          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "$NAME@$VERSION already published - skipping"
-            exit 0
-          fi
-          cd "packages/$FOLDER"
-          npm publish
-      - name: Extract release notes
+      - uses: oven-sh/setup-bun@v2
+        if: steps.releases.outputs.found == 'true'
+      - name: Publish packages and create releases
+        if: steps.releases.outputs.found == 'true'
         env:
-          VERSION: ${{ steps.package.outputs.version }}
-          FOLDER: ${{ steps.package.outputs.folder }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node -e '
-            const fs = require("fs");
-            const version = process.env.VERSION;
-            const file = `packages/${process.env.FOLDER}/CHANGELOG.md`;
-            const lines = fs.readFileSync(file, "utf8").split("\n");
-            const escaped = version.replace(/[^0-9A-Za-z.-]/g, "\\$&");
-            const heading = new RegExp("^##\\s+\\[?" + escaped + "\\]?(\\s|\\()");
-            const start = lines.findIndex(l => heading.test(l.trim()));
-            if (start === -1) { console.error("Version section not found"); process.exit(1); }
-            let end = lines.findIndex((l, i) => i > start && l.trim().startsWith("## "));
-            if (end === -1) end = lines.length;
-            const section = lines.slice(start + 1, end).join("\n").trim();
-            fs.writeFileSync("/tmp/release-notes.md", section || "_No notable changes._");
-          '
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ steps.package.outputs.tag }}
-          name: ${{ steps.package.outputs.tag }}
-          body_path: /tmp/release-notes.md
+          set -euo pipefail
+          while IFS=' ' read -r FOLDER NAME VERSION TAG; do
+            echo "::group::${NAME}@${VERSION} (${TAG})"
+            TAG_VERSION=$(git show "${TAG}:packages/${FOLDER}/package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+            if [ "$TAG_VERSION" != "$VERSION" ]; then
+              echo "Version mismatch for ${TAG}: expected ${VERSION}, found ${TAG_VERSION}"
+              exit 1
+            fi
+            git show "${TAG}:packages/${FOLDER}/CHANGELOG.md" > "/tmp/changelog-${FOLDER}.md"
+            node -e '
+              const fs = require("fs");
+              const [file, version, output] = process.argv.slice(1);
+              const lines = fs.readFileSync(file, "utf8").split("\n");
+              const escaped = version.replace(/[^0-9A-Za-z.-]/g, "\\$&");
+              const heading = new RegExp("^##\\s+\\[?" + escaped + "\\]?(\\s|\\()");
+              const start = lines.findIndex(line => heading.test(line.trim()));
+              if (start === -1) {
+                console.error(`Version ${version} not found in ${file}`);
+                process.exit(1);
+              }
+              let end = lines.findIndex((line, index) => index > start && line.trim().startsWith("## "));
+              if (end === -1) end = lines.length;
+              const notes = lines.slice(start + 1, end).join("\n").trim();
+              fs.writeFileSync(output, notes || "_No notable changes._");
+            ' "/tmp/changelog-${FOLDER}.md" "$VERSION" "/tmp/release-notes-${FOLDER}.md"
+
+            if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+              echo "${NAME}@${VERSION} already published - skipping npm publish"
+            else
+              git checkout --detach "$TAG"
+              bun install --frozen-lockfile
+              bun run build
+              (cd "packages/${FOLDER}" && npm publish)
+            fi
+
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "GitHub release ${TAG} already exists - skipping"
+            else
+              gh release create "$TAG" --title "$TAG" --notes-file "/tmp/release-notes-${FOLDER}.md"
+            fi
+            echo "::endgroup::"
+          done < /tmp/releases.txt
