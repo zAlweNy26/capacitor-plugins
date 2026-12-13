@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.0.1...capacitor-battery@1.1.0) (2026-12-13)
+
+
+### Features
+
+* **battery:** add iOS support ([f2799ba](https://github.com/zAlweNy26/capacitor-plugins/commit/f2799baabd1609fa17f31bac09f1bab96ca1a8a7))
+* **battery:** add web battery data and resilient event handling ([d86d2c9](https://github.com/zAlweNy26/capacitor-plugins/commit/d86d2c966fc108588585a5d2b2be71a9bb5e78d8))
+
 ## [1.0.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.0.0...capacitor-battery@1.0.1) (2026-12-12)
 
 
