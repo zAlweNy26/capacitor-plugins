@@ -35,8 +35,6 @@ fun getCodeName(sdk: Int): String {
         sdk >= 29 -> "Quince Tart"
         sdk >= 28 -> "Pie"
         sdk >= 26 -> "Oreo"
-        sdk >= 24 -> "Nougat"
-        sdk >= 23 -> "Marshmallow"
         else -> "Unknown"
     }
 }
