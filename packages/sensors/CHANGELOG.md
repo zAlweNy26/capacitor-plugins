@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.2.0...capacitor-sensors@1.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **sensors:** check and request permissions per sensor type ([42b75bc](https://github.com/zAlweNy26/capacitor-plugins/commit/42b75bccb876ab3dadd646a454cae3da50014725))
+  The Android plugin combined BODY_SENSORS and ACTIVITY_RECOGNITION under a single permission alias, so Capacitor reported denied unless both were granted. Devices without a heart-rate sensor cannot grant BODY_SENSORS, blocking every sensor including those that need no permission.
+
+  Split the aliases, accept an optional sensor type in checkPermissions() and requestPermissions(), request only the permission relevant to heart-rate and step sensors, and report granted immediately for sensors that need none. The web implementation queries only the permissions needed for the requested sensor type.
+
+
 ## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sensors@1.1.0...capacitor-sensors@1.2.0) (2026-12-13)
 
 

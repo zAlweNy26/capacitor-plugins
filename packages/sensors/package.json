@@ -1,6 +1,6 @@
 {
   "name": "@danyalwe/capacitor-sensors",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Capacitor plugin for device sensors",
   "author": "zAlweNy26",
   "license": "MIT",
