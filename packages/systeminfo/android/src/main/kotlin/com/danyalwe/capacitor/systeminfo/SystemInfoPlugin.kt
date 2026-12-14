@@ -37,6 +37,7 @@ class SystemInfoPlugin : Plugin() {
                 }
             }
         }, 100, 1000) // Start after 100ms, repeat every second
+        call.resolve()
     }
 
     @PluginMethod
@@ -44,5 +45,6 @@ class SystemInfoPlugin : Plugin() {
         timer?.cancel()
         timer?.purge()
         Log.d("Stop", "SystemInfo Plugin")
+        call.resolve()
     }
 }

@@ -29,11 +29,13 @@ class BatteryPlugin : Plugin() {
     fun start(call: PluginCall) {
         Log.d("Start", "Battery Plugin")
         implementation.start()
+        call.resolve()
     }
 
     @PluginMethod
     fun stop(call: PluginCall) {
         implementation.stop()
         Log.d("Stop", "Battery Plugin")
+        call.resolve()
     }
 }
