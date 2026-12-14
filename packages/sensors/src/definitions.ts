@@ -60,6 +60,16 @@ export interface SensorOptions {
 }
 
 /**
+ * Represents the options for checking or requesting sensor permissions.
+ */
+export interface SensorPermissionOptions {
+  /**
+   * The type of sensor to check or request permissions for.
+   */
+  type: SensorType
+}
+
+/**
  * Interface representing sensor information.
  */
 export interface SensorInfos {
@@ -145,14 +155,16 @@ export interface SensorsPlugin {
   }>
   /**
    * Checks the permissions for the given sensor.
+   * @param options The sensor to check permissions for.
    * @returns A Promise that resolves to the permission status.
    */
-  checkPermissions: () => Promise<SensorsPermissionStatus>
+  checkPermissions: (options?: SensorPermissionOptions) => Promise<SensorsPermissionStatus>
   /**
-   * Requests permission to use the sensors.
+   * Requests permission to use the given sensor.
+   * @param options The sensor to request permissions for.
    * @returns A Promise that resolves to the permission status.
    */
-  requestPermissions: () => Promise<SensorsPermissionStatus>
+  requestPermissions: (options?: SensorPermissionOptions) => Promise<SensorsPermissionStatus>
   /**
    * Starts the given sensor.
    * @param sensor The sensor to start.

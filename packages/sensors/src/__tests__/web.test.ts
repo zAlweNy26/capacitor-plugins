@@ -345,6 +345,33 @@ describe('sensors web', () => {
     await expect(plugin.checkPermissions()).resolves.toEqual({ sensors: 'prompt' })
   })
 
+  it('checks only permissions needed for the given sensor', async () => {
+    const query = vi.fn(({ name }: { name: string }) => Promise.resolve({
+      state: name === 'accelerometer' ? 'granted' : 'denied',
+    }))
+    vi.stubGlobal('navigator', {
+      permissions: { query },
+    })
+    const plugin = new SensorsWeb()
+
+    await expect(plugin.checkPermissions({ type: 'ACCELEROMETER' })).resolves.toEqual({ sensors: 'granted' })
+    expect(query).toHaveBeenCalledTimes(1)
+    expect(query).toHaveBeenCalledWith({ name: 'accelerometer' })
+  })
+
+  it('requests only permissions needed for the given sensor', async () => {
+    vi.stubGlobal('navigator', {
+      permissions: {
+        query: vi.fn(({ name }: { name: string }) => Promise.resolve({
+          state: name === 'accelerometer' ? 'granted' : 'denied',
+        })),
+      },
+    })
+    const plugin = new SensorsWeb()
+
+    await expect(plugin.requestPermissions({ type: 'ACCELEROMETER' })).resolves.toEqual({ sensors: 'granted' })
+  })
+
   it('requests iOS motion permission', async () => {
     vi.stubGlobal('navigator', undefined)
     vi.stubGlobal('DeviceMotionEvent', {

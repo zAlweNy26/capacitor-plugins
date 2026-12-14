@@ -99,6 +99,10 @@ await Sensors.stop({ type: 'ACCELEROMETER' })
 ⚠️: Limited on the web: approximated from other events or requiring a Chromium flag; see Web notes.\
 ❌: No public API on the platform.
 
+## Android notes
+
+- `checkPermissions()` and `requestPermissions()` accept an optional `{ type }` to check or request only the permission needed for that sensor: `HEART_BEAT` and `HEART_RATE` use `BODY_SENSORS`, `STEP_COUNTER` and `STEP_DETECTOR` use `ACTIVITY_RECOGNITION`, while all other sensors need no runtime permission and immediately report `granted`. Without `{ type }`, both permissions are checked or requested together.
+
 ## iOS notes
 
 - iOS 16+ is supported through Core Motion and `UIDevice`. `getAvailableSensors()` checks framework and hardware availability, so results vary by device (for example, iPads have no proximity sensor and some devices have no barometer). If a supported sensor's hardware is unavailable, `init()` resolves to `undefined`, like Android. The proximity availability check briefly enables proximity monitoring, which can blank the screen even if you do not use `PROXIMITY`.
@@ -177,6 +181,15 @@ Interface representing sensor information.
 | **`power`**      | <code>number</code> | The power consumption of the sensor in milliamperes.       |
 | **`minDelay`**   | <code>number</code> | The minimum delay between sensor readings in microseconds. |
 | **`maxDelay`**   | <code>number</code> | The maximum delay between sensor readings in microseconds. |
+
+
+#### SensorPermissionOptions
+
+Represents the options for checking or requesting sensor permissions.
+
+| Prop       | Type                                              | Description                                             |
+| ---------- | ------------------------------------------------- | ------------------------------------------------------- |
+| **`type`** | <code><a href="#sensortype">SensorType</a></code> | The type of sensor to check or request permissions for. |
 
 
 #### SensorsPermissionStatus

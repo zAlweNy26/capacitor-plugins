@@ -1,4 +1,4 @@
-import type { SensorData, SensorDelay, SensorOptions, SensorResult, SensorsPermissionStatus, SensorsPlugin, SensorType } from './definitions'
+import type { SensorData, SensorDelay, SensorOptions, SensorPermissionOptions, SensorResult, SensorsPermissionStatus, SensorsPlugin, SensorType } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 import { SensorTypes } from './definitions'
@@ -540,13 +540,13 @@ export class SensorsWeb extends WebPlugin implements SensorsPlugin {
     this.notifyListeners(eventName, data, true)
   }
 
-  async checkPermissions(): Promise<SensorsPermissionStatus> {
-    return { sensors: await this.queryPermissions() ?? 'prompt' }
+  async checkPermissions(options?: SensorPermissionOptions): Promise<SensorsPermissionStatus> {
+    return { sensors: await this.queryPermissions(options?.type) ?? 'prompt' }
   }
 
-  async requestPermissions(sensor?: SensorOptions): Promise<SensorsPermissionStatus> {
-    const iosPermission = await this.requestIosPermission(sensor?.type)
-    const permission = await this.queryPermissions()
+  async requestPermissions(options?: SensorPermissionOptions): Promise<SensorsPermissionStatus> {
+    const iosPermission = await this.requestIosPermission(options?.type)
+    const permission = await this.queryPermissions(options?.type)
 
     if (permission === 'denied' || iosPermission === 'denied') return { sensors: 'denied' }
     if (permission === 'granted' || iosPermission === 'granted') return { sensors: 'granted' }
@@ -588,12 +588,12 @@ export class SensorsWeb extends WebPlugin implements SensorsPlugin {
     return super.removeAllListeners()
   }
 
-  private async queryPermissions(): Promise<'denied' | 'granted' | 'prompt' | undefined> {
+  private async queryPermissions(type?: SensorType): Promise<'denied' | 'granted' | 'prompt' | undefined> {
     const navigator = (globalThis as unknown as { navigator?: { permissions?: Permissions } }).navigator
     const permissions = navigator?.permissions
     if (!permissions?.query) return undefined
 
-    const names = Array.from(new Set(Object.values(webNeededPerms).flat()))
+    const names = Array.from(new Set(type ? webNeededPerms[type] : Object.values(webNeededPerms).flat()))
     const results = await Promise.allSettled(
       names.map(name => permissions.query({ name: name as PermissionName })),
     )
