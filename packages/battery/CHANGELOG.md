@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.2.0...capacitor-battery@1.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* resolve Android start/stop promises in battery and systeminfo plugins ([54f4417](https://github.com/zAlweNy26/capacitor-plugins/commit/54f44179fb44e3acf9d092426752fb998d1b0fea))
+  Both plugins' Android start()/stop() never called call.resolve(), so the JS promises never settled and pages awaiting them stayed stuck at loading. The iOS implementations already resolve correctly.
+
+
 ## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.1.0...capacitor-battery@1.2.0) (2026-12-13)
 
 
