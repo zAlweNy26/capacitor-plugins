@@ -41,10 +41,19 @@ npx cap sync
 | **`level`**           | ✅      | ✅  | ✅  |
 | **`hasBattery`**      | ✅      | ✅  | ⚠️  |
 | **`isCharging`**      | ✅      | ✅  | ✅  |
-| **`chargingTime`**    | ❌      | ⚠️  | ✅  |
-| **`dischargingTime`** | ❌      | ⚠️  | ✅  |
+| **`chargingTime`**    | ✅      | ⚠️  | ✅  |
+| **`dischargingTime`** | ✅      | ⚠️  | ✅  |
 
 ⚠️: Limited or approximate value; see the platform notes.
+
+## Android notes
+
+- Uses public battery properties and intents available on Android 8.0+.
+- `voltage` is converted from millivolts to volts, `amperage` from microamperes to amperes, and `wattage` is their product in watts. `amperage` is normalized to Android's convention of positive while charging and negative while discharging, regardless of the device's raw sensor sign; estimates use the absolute current.
+- `chargingTime` and `dischargingTime` are estimates in minutes based on the average absolute current of up to the last 10 readings within 10 minutes. They are `0` when the battery is full, when there are fewer than two matching readings, when the current is below 5 mA, or when the capacity cannot be determined.
+- `totalCapacity` is read from `/sys/class/power_supply/battery/charge_full_design` or `charge_full` when available, then from the hidden `PowerProfile` class as a fallback, then inferred from the charge counter and `level`. It is `0` when unavailable, which also disables `chargingTime` and `realPercentage`.
+- `currentCapacity` uses the charge counter, falling back to `totalCapacity × level / 100`, and is `0` when neither is available.
+- `/sys` capacity files may be unreadable on some devices; `PowerProfile` is a hidden API and may be restricted on newer Android versions.
 
 ## iOS notes
 
