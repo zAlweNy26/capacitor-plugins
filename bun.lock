@@ -20,7 +20,27 @@
     },
     "packages/battery": {
       "name": "@danyalwe/capacitor-battery",
-      "version": "1.1.0",
+      "version": "1.2.1",
+      "devDependencies": {
+        "@capacitor/android": "^9.0.0",
+        "@capacitor/core": "^9.0.0",
+        "@capacitor/docgen": "^0.3.1",
+        "@capacitor/ios": "^9.0.0",
+        "@ionic/prettier-config": "^4.0.0",
+        "@ionic/swiftlint-config": "^2.0.0",
+        "prettier": "^3.9.5",
+        "prettier-plugin-java": "^2.10.2",
+        "swiftlint": "^2.0.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.10",
+      },
+      "peerDependencies": {
+        "@capacitor/core": ">=9.0.0",
+      },
+    },
+    "packages/camera": {
+      "name": "@danyalwe/capacitor-camera",
+      "version": "0.1.0",
       "devDependencies": {
         "@capacitor/android": "^9.0.0",
         "@capacitor/core": "^9.0.0",
@@ -40,7 +60,7 @@
     },
     "packages/connection": {
       "name": "@danyalwe/capacitor-connection",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "devDependencies": {
         "@capacitor/android": "^9.0.0",
         "@capacitor/core": "^9.0.0",
@@ -60,7 +80,7 @@
     },
     "packages/sensors": {
       "name": "@danyalwe/capacitor-sensors",
-      "version": "1.1.0",
+      "version": "1.2.1",
       "devDependencies": {
         "@capacitor/android": "^9.0.0",
         "@capacitor/core": "^9.0.0",
@@ -81,7 +101,7 @@
     },
     "packages/systeminfo": {
       "name": "@danyalwe/capacitor-systeminfo",
-      "version": "1.1.0",
+      "version": "1.2.1",
       "dependencies": {
         "platform": "^1.3.6",
       },
@@ -108,6 +128,7 @@
       "dependencies": {
         "@capacitor/core": "^9.2.0",
         "@danyalwe/capacitor-battery": "workspace:*",
+        "@danyalwe/capacitor-camera": "workspace:*",
         "@danyalwe/capacitor-connection": "workspace:*",
         "@danyalwe/capacitor-sensors": "workspace:*",
         "@danyalwe/capacitor-systeminfo": "workspace:*",
@@ -187,6 +208,8 @@
     "@clack/prompts": ["@clack/prompts@1.7.0", "", { "dependencies": { "@clack/core": "1.4.3", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "sisteransi": "^1.0.5" } }, "sha512-y7/yvZ2TPAnR9+jnc00klvNNLkJiXFFrQA/hlLCcxA9a2A4zQIOimyFQ9XfwYKiGD1fb5GY8vbKIIgO8d5Tb2A=="],
 
     "@danyalwe/capacitor-battery": ["@danyalwe/capacitor-battery@workspace:packages/battery"],
+
+    "@danyalwe/capacitor-camera": ["@danyalwe/capacitor-camera@workspace:packages/camera"],
 
     "@danyalwe/capacitor-connection": ["@danyalwe/capacitor-connection@workspace:packages/connection"],
 

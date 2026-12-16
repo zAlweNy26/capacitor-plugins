@@ -8,7 +8,7 @@ const packagesRoot = join(docsRoot, '..', 'packages')
 const pluginsOutDir = join(docsRoot, 'plugins')
 const changelogOutDir = join(docsRoot, 'changelog')
 
-const plugins = ['battery', 'connection', 'sensors', 'systeminfo']
+const plugins = ['battery', 'camera', 'connection', 'sensors', 'systeminfo']
 
 if (!existsSync(pluginsOutDir))
   mkdirSync(pluginsOutDir, { recursive: true })

@@ -2,6 +2,7 @@ import type { BatteryData } from '@danyalwe/capacitor-battery'
 import type { SensorResult, SensorType } from '@danyalwe/capacitor-sensors'
 import type { RuntimeInfo } from '@danyalwe/capacitor-systeminfo'
 import { Battery } from '@danyalwe/capacitor-battery'
+import { CameraInfo } from '@danyalwe/capacitor-camera'
 import { Connection } from '@danyalwe/capacitor-connection'
 import { Sensors } from '@danyalwe/capacitor-sensors'
 import { SystemInfo } from '@danyalwe/capacitor-systeminfo'
@@ -106,6 +107,18 @@ async function testBattery(): Promise<void> {
   catch (e) { renderError(m('start/listen/stop'), e) }
 }
 
+// ── CameraInfo ───────────────────────────────────────────────
+
+async function testCamera(): Promise<void> {
+  const m = (name: string): HTMLElement => methodBlock('camera', name)
+
+  try {
+    const info = await CameraInfo.getInfos()
+    render(m('getInfos()'), info)
+  }
+  catch (e) { renderError(m('getInfos()'), e) }
+}
+
 // ── SystemInfo ───────────────────────────────────────────────
 
 async function testSystemInfo(): Promise<void> {
@@ -172,4 +185,4 @@ async function testConnection(): Promise<void> {
 
 // ── Run all ──────────────────────────────────────────────────
 
-Promise.all([testSensors(), testBattery(), testSystemInfo(), testConnection()])
+Promise.all([testSensors(), testBattery(), testCamera(), testSystemInfo(), testConnection()])

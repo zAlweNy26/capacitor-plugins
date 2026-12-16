@@ -13,6 +13,7 @@
   "dependencies": {
     "@capacitor/core": "^9.2.0",
     "@danyalwe/capacitor-battery": "workspace:*",
+    "@danyalwe/capacitor-camera": "workspace:*",
     "@danyalwe/capacitor-sensors": "workspace:*",
     "@danyalwe/capacitor-systeminfo": "workspace:*",
     "@danyalwe/capacitor-connection": "workspace:*"
