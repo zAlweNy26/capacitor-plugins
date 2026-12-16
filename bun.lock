@@ -99,6 +99,26 @@
         "@capacitor/core": ">=9.0.0",
       },
     },
+    "packages/sound": {
+      "name": "@danyalwe/capacitor-sound",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@capacitor/android": "^9.0.0",
+        "@capacitor/core": "^9.0.0",
+        "@capacitor/docgen": "^0.3.1",
+        "@capacitor/ios": "^9.0.0",
+        "@ionic/prettier-config": "^4.0.0",
+        "@ionic/swiftlint-config": "^2.0.0",
+        "prettier": "^3.9.5",
+        "prettier-plugin-java": "^2.10.2",
+        "swiftlint": "^2.0.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.10",
+      },
+      "peerDependencies": {
+        "@capacitor/core": ">=9.0.0",
+      },
+    },
     "packages/systeminfo": {
       "name": "@danyalwe/capacitor-systeminfo",
       "version": "1.2.1",
@@ -214,6 +234,8 @@
     "@danyalwe/capacitor-connection": ["@danyalwe/capacitor-connection@workspace:packages/connection"],
 
     "@danyalwe/capacitor-sensors": ["@danyalwe/capacitor-sensors@workspace:packages/sensors"],
+
+    "@danyalwe/capacitor-sound": ["@danyalwe/capacitor-sound@workspace:packages/sound"],
 
     "@danyalwe/capacitor-systeminfo": ["@danyalwe/capacitor-systeminfo@workspace:packages/systeminfo"],
 

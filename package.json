@@ -27,7 +27,8 @@
     "release:sensors": "bun run --cwd packages/sensors release",
     "release:systeminfo": "bun run --cwd packages/systeminfo release",
     "release:connection": "bun run --cwd packages/connection release",
-    "release:camera": "bun run --cwd packages/camera release"
+    "release:camera": "bun run --cwd packages/camera release",
+    "release:sound": "bun run --cwd packages/sound release"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^9.1.0",

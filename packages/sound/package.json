@@ -1,0 +1,71 @@
+{
+  "name": "@danyalwe/capacitor-sound",
+  "version": "0.1.0",
+  "description": "Capacitor plugin for microphone sound level monitoring",
+  "author": "zAlweNy26",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zAlweNy26/capacitor-plugins.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zAlweNy26/capacitor-plugins/issues"
+  },
+  "keywords": [
+    "capacitor",
+    "plugin",
+    "native"
+  ],
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.mts",
+  "files": [
+    "Package.swift",
+    "Sound.podspec",
+    "android/",
+    "dist/",
+    "ios/"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "verify": "bun run verify:ios && bun run verify:android",
+    "verify:ios": "xcodebuild -scheme Sound -destination generic/platform=iOS",
+    "verify:android": "cd android && ./gradlew clean build test && cd ..",
+    "lint": "bun run prettier -- --check && bun run swiftlint -- lint",
+    "fmt": "bun run prettier -- --write && bun run swiftlint -- --fix --format",
+    "prettier": "prettier \"**/*.{css,html,ts,js,java}\" --plugin=prettier-plugin-java",
+    "swiftlint": "node-swiftlint",
+    "docgen": "docgen --api SoundPlugin --output-readme README.md --output-json dist/docs.json",
+    "test": "vitest run",
+    "watch": "tsc --watch",
+    "release": "commit-and-tag-version --path . --tag-prefix \"capacitor-sound@\""
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/docgen": "^0.3.1",
+    "@capacitor/ios": "^9.0.0",
+    "@ionic/prettier-config": "^4.0.0",
+    "@ionic/swiftlint-config": "^2.0.0",
+    "prettier": "^3.9.5",
+    "prettier-plugin-java": "^2.10.2",
+    "swiftlint": "^2.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "prettier": "@ionic/prettier-config",
+  "swiftlint": "@ionic/swiftlint-config",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  }
+}
