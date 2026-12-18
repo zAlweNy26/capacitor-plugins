@@ -1,6 +1,6 @@
 {
   "name": "@danyalwe/capacitor-systeminfo",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Capacitor plugin for device system information",
   "author": "zAlweNy26",
   "license": "MIT",
