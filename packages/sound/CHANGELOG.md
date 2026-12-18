@@ -1,3 +1,18 @@
 # Changelog
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## 0.1.0 (2026-12-18)
+
+
+### Features
+
+* **sound:** add sound meter plugin ([1e34001](https://github.com/zAlweNy26/capacitor-plugins/commit/1e34001be7a5f445e41d25aa1dda4f4fc3fd5c5a))
+  Add @danyalwe/capacitor-sound with Android, iOS, and web implementations. The plugin checks/requests microphone permission, starts and stops monitoring, and emits soundLevel events every 250 ms with amplitude (0-32767) and decibels (20*log10(amplitude/2700)) using the legacy Sensorify sound meter formula.
+
+  Include platform implementations, unit and web tests, API docs, permission setup notes, monorepo docs/sidebar entries, and release script.
+
+
+# Changelog
+
+All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
