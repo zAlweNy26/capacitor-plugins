@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.2](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.2.1...capacitor-battery@1.2.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **battery:** make Android charge times and units reliable ([1a523c0](https://github.com/zAlweNy26/capacitor-plugins/commit/1a523c061c3175b87a0d9e188e129ea111db5c15))
+  - estimate Android charging and discharging times from absolute current using capacity resolved from sysfs, PowerProfile, or charge counter fallback
+  - report voltage in volts and amperage in amps following the Android current sign convention (positive charging, negative discharging)
+  - update Android notes and add unit tests for estimation, capacity parsing, and current normalization
+
+
 ## [1.2.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-battery@1.2.0...capacitor-battery@1.2.1) (2026-12-14)
 
 
