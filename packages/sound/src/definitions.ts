@@ -9,7 +9,7 @@ export interface SoundPermissionStatus {
 
 export interface SoundLevel {
   /**
-   * Peak microphone amplitude, scaled to the 0–32767 range used by Android's MediaRecorder.
+   * Peak microphone amplitude since the previous reading, scaled to the 16-bit range 0–32767.
    */
   amplitude: number
   /**

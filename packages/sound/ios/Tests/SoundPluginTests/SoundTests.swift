@@ -4,11 +4,18 @@ import XCTest
 
 final class SoundTests: XCTestCase {
     func testAmplitudeConversion() {
-        XCTAssertEqual(SoundCalculator.amplitude(fromPeakPower: 0), 32767)
-        XCTAssertEqual(SoundCalculator.amplitude(fromPeakPower: -6.0206), 16384)
-        XCTAssertEqual(SoundCalculator.amplitude(fromPeakPower: -160), 0)
-        XCTAssertEqual(SoundCalculator.amplitude(fromPeakPower: .nan), 0)
-        XCTAssertEqual(SoundCalculator.amplitude(fromPeakPower: 20), 32767)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: 1), 32767)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: 0.5), 16384)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: 0), 0)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: .nan), 0)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: 10), 32767)
+        XCTAssertEqual(SoundCalculator.amplitude(fromLinearPeak: -1), 0)
+    }
+
+    func testPeakIsTheLargestAbsoluteSample() {
+        XCTAssertEqual(SoundCalculator.peak(of: [0.1, -0.5, 0.25]), 0.5)
+        XCTAssertEqual(SoundCalculator.peak(of: [Float.nan, 0.2]), 0.2)
+        XCTAssertEqual(SoundCalculator.peak(of: [Float]()), 0)
     }
 
     func testDecibelConversion() {

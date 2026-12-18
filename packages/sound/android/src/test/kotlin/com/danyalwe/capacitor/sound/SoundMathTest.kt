@@ -19,4 +19,28 @@ class SoundMathTest {
     fun returnsNullForSilence() {
         assertNull(SoundMath.decibels(0))
     }
+
+    @Test
+    fun peakIsTheLargestAbsoluteSample() {
+        val samples = shortArrayOf(120, -16384, 900, 0)
+        assertEquals(16384, SoundMath.peak(samples, samples.size))
+    }
+
+    @Test
+    fun peakReadsOnlyTheFilledPartOfTheBuffer() {
+        val samples = shortArrayOf(10, 20, 30000, 30000)
+        assertEquals(20, SoundMath.peak(samples, 2))
+    }
+
+    @Test
+    fun peakClampsTheMinimumSampleToTheMaxAmplitude() {
+        val samples = shortArrayOf(Short.MIN_VALUE)
+        assertEquals(32767, SoundMath.peak(samples, 1))
+    }
+
+    @Test
+    fun peakOfNoSamplesIsZero() {
+        assertEquals(0, SoundMath.peak(shortArrayOf(), 0))
+        assertEquals(0, SoundMath.peak(shortArrayOf(5), -1))
+    }
 }

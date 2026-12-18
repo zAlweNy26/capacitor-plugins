@@ -19,10 +19,22 @@ enum SoundCalculator {
     private static let maxAmplitude = 32767.0
     private static let referenceAmplitude = 2700.0
 
-    static func amplitude(fromPeakPower power: Float) -> Int {
-        guard power.isFinite else { return 0 }
-        let linear = pow(10.0, Double(power) / 20.0)
-        let clamped = min(1.0, max(0.0, linear))
+    /// Largest absolute sample, where 1.0 is full scale.
+    static func peak<Samples: Sequence>(of samples: Samples) -> Float where Samples.Element == Float {
+        var peak: Float = 0
+        for sample in samples {
+            let value = abs(sample)
+            if value.isFinite && value > peak {
+                peak = value
+            }
+        }
+        return peak
+    }
+
+    /// Converts a linear peak (1.0 is full scale) to the 0–32767 amplitude scale.
+    static func amplitude(fromLinearPeak peak: Float) -> Int {
+        guard peak.isFinite else { return 0 }
+        let clamped = min(1.0, max(0.0, Double(peak)))
         return Int((clamped * maxAmplitude).rounded())
     }
 
@@ -34,10 +46,16 @@ enum SoundCalculator {
 }
 
 @objc public class Sound: NSObject {
+    private static let tapBufferSize: AVAudioFrameCount = 4096
+
     private let notify: (String, [String: Any]) -> Void
-    private var recorder: AVAudioRecorder?
+    private var engine: AVAudioEngine?
     private var timer: Timer?
-    private var fileURL: URL?
+    private var configurationObserver: NSObjectProtocol?
+
+    // Highest sample since the last tick. Written on the audio thread, read on the main thread.
+    private let peakLock = NSLock()
+    private var peak: Float = 0
 
     init(notify: @escaping (String, [String: Any]) -> Void) {
         self.notify = notify
@@ -57,39 +75,39 @@ enum SoundCalculator {
     }
 
     func start() throws {
-        if recorder != nil { return }
+        if engine != nil { return }
 
         let session = AVAudioSession.sharedInstance()
         guard session.recordPermission == .granted else {
             throw SoundError.permissionDenied
         }
 
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("sound-meter-\(UUID().uuidString).m4a")
-        let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: 44100.0,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderAudioQualityKey: AVAudioQuality.low.rawValue
-        ]
+        let newEngine = AVAudioEngine()
 
         do {
             try session.setCategory(.record, mode: .measurement, options: [])
             try session.setActive(true)
-            let newRecorder = try AVAudioRecorder(url: url, settings: settings)
-            newRecorder.isMeteringEnabled = true
-            guard newRecorder.record() else {
-                throw SoundError.startFailed("Could not start audio recording.")
-            }
-            recorder = newRecorder
-            fileURL = url
+            try startTap(on: newEngine)
         } catch {
+            newEngine.inputNode.removeTap(onBus: 0)
+            newEngine.stop()
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
-            try? FileManager.default.removeItem(at: url)
             if let soundError = error as? SoundError {
                 throw soundError
             }
             throw SoundError.startFailed(error.localizedDescription)
+        }
+
+        engine = newEngine
+        takePeak()
+
+        // A route change, such as plugging in headphones, stops the engine.
+        configurationObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: newEngine,
+            queue: .main
+        ) { [weak self] _ in
+            self?.restart()
         }
 
         let newTimer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
@@ -102,12 +120,16 @@ enum SoundCalculator {
     func stop() {
         timer?.invalidate()
         timer = nil
-        recorder?.stop()
-        recorder = nil
-        if let url = fileURL {
-            try? FileManager.default.removeItem(at: url)
+        if let observer = configurationObserver {
+            NotificationCenter.default.removeObserver(observer)
         }
-        fileURL = nil
+        configurationObserver = nil
+        if let current = engine {
+            current.inputNode.removeTap(onBus: 0)
+            current.stop()
+        }
+        engine = nil
+        takePeak()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
@@ -115,10 +137,54 @@ enum SoundCalculator {
         stop()
     }
 
+    /// Reads the microphone into memory and keeps only the peak. Nothing is written to disk.
+    private func startTap(on engine: AVAudioEngine) throws {
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else {
+            throw SoundError.startFailed("No microphone input is available.")
+        }
+
+        input.installTap(onBus: 0, bufferSize: Sound.tapBufferSize, format: format) { [weak self] buffer, _ in
+            guard let channel = buffer.floatChannelData?[0] else { return }
+            let samples = UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength))
+            self?.record(peak: SoundCalculator.peak(of: samples))
+        }
+        engine.prepare()
+        try engine.start()
+    }
+
+    private func restart() {
+        guard let current = engine else { return }
+        current.inputNode.removeTap(onBus: 0)
+        current.stop()
+        do {
+            try startTap(on: current)
+        } catch {
+            stop()
+        }
+    }
+
+    private func record(peak value: Float) {
+        peakLock.lock()
+        if value > peak {
+            peak = value
+        }
+        peakLock.unlock()
+    }
+
+    @discardableResult
+    private func takePeak() -> Float {
+        peakLock.lock()
+        let value = peak
+        peak = 0
+        peakLock.unlock()
+        return value
+    }
+
     private func tick() {
-        guard let recorder = recorder else { return }
-        recorder.updateMeters()
-        let amplitude = SoundCalculator.amplitude(fromPeakPower: recorder.peakPower(forChannel: 0))
+        guard engine != nil else { return }
+        let amplitude = SoundCalculator.amplitude(fromLinearPeak: takePeak())
         guard let decibels = SoundCalculator.decibels(amplitude: amplitude) else { return }
         notify("soundLevel", [
             "amplitude": amplitude,

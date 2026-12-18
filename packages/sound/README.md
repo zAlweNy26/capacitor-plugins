@@ -63,8 +63,8 @@ await listener.remove()
 
 - Readings are relative and uncalibrated: `amplitude` is a peak value scaled to `0–32767`, and `decibels` is calculated as `20 * log10(amplitude / 2700)`. Negative values are expected for very quiet sounds. This is not a calibrated SPL meter.
 - `soundLevel` events are emitted every 250 ms while the meter is running. Events with non-finite decibel values, such as silence, are skipped.
-- Android uses `MediaRecorder` with the microphone source and reads `maxAmplitude`, matching the legacy Sensorify sound meter.
-- iOS uses `AVAudioRecorder` metering and converts peak power (dBFS) to the same `0–32767` amplitude scale before applying the decibel formula.
+- Android reads 16-bit mono PCM from the microphone with `AudioRecord` at 44.1 kHz into memory and reports the peak sample since the last event. No audio is written to disk.
+- iOS reads the microphone with an `AVAudioEngine` input tap into memory and scales the peak sample since the last event to the same `0–32767` range. No audio is written to disk. The meter restarts itself after an audio route change, such as plugging in headphones.
 - Web requires a secure context and microphone permission through `getUserMedia`. `start()` rejects with a clear error when microphone or Web Audio APIs are unavailable.
 
 ## API
@@ -181,11 +181,11 @@ Remove all listeners and stop capturing sound levels.
 
 #### SoundLevel
 
-| Prop            | Type                | Description                                                                             |
-| --------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| **`amplitude`** | <code>number</code> | Peak microphone amplitude, scaled to the 0–32767 range used by Android's MediaRecorder. |
-| **`decibels`**  | <code>number</code> | Relative sound level in decibels, calculated as 20 * log10(amplitude / 2700).           |
-| **`timestamp`** | <code>number</code> | Unix timestamp in milliseconds when the reading was captured.                           |
+| Prop            | Type                | Description                                                                               |
+| --------------- | ------------------- | ----------------------------------------------------------------------------------------- |
+| **`amplitude`** | <code>number</code> | Peak microphone amplitude since the previous reading, scaled to the 16-bit range 0–32767. |
+| **`decibels`**  | <code>number</code> | Relative sound level in decibels, calculated as 20 * log10(amplitude / 2700).             |
+| **`timestamp`** | <code>number</code> | Unix timestamp in milliseconds when the reading was captured.                             |
 
 
 ### Type Aliases

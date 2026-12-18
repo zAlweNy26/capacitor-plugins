@@ -1,8 +1,10 @@
 package com.danyalwe.capacitor.sound
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.getcapacitor.JSObject
@@ -13,10 +15,17 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
-import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val MICROPHONE_ALIAS = "microphone"
 private const val SAMPLE_INTERVAL_MS = 250L
+private const val SAMPLE_RATE = 44100
+private const val CHANNEL = AudioFormat.CHANNEL_IN_MONO
+private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
+private const val READER_JOIN_MS = 500L
+
+// About 23 ms of audio per read, so every 250 ms tick sees fresh samples.
+private const val READ_CHUNK_FRAMES = 1024
 
 @CapacitorPlugin(
     name = "Sound",
@@ -28,24 +37,21 @@ private const val SAMPLE_INTERVAL_MS = 250L
     ]
 )
 class SoundPlugin : Plugin() {
-    private var recorder: MediaRecorder? = null
+    private var recorder: AudioRecord? = null
+    private var reader: Thread? = null
     private var handler: Handler? = null
-    private var outputFile: File? = null
+
+    // Highest sample since the last tick, like MediaRecorder.getMaxAmplitude().
+    private val peak = AtomicInteger(0)
 
     private val tick = object : Runnable {
         override fun run() {
-            val current = recorder
-            if (current == null) {
+            if (recorder == null) {
                 handler = null
                 return
             }
 
-            val amplitude = try {
-                current.maxAmplitude
-            } catch (error: IllegalStateException) {
-                0
-            }
-
+            val amplitude = peak.getAndSet(0)
             val decibels = SoundMath.decibels(amplitude)
             if (decibels != null) {
                 val data = JSObject()
@@ -93,29 +99,16 @@ class SoundPlugin : Plugin() {
             return
         }
 
-        val file = File(context.cacheDir, "sound-meter.3gp")
-        var newRecorder: MediaRecorder? = null
-
-        try {
-            newRecorder = createRecorder()
-            newRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-            newRecorder.setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP)
-            newRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
-            newRecorder.setOutputFile(file.absolutePath)
-            newRecorder.prepare()
-            newRecorder.start()
+        val newRecorder = try {
+            createRecorder()
         } catch (error: Exception) {
-            try {
-                newRecorder?.release()
-            } catch (_: Exception) {
-            }
-            file.delete()
             call.reject("Unable to start the sound meter: ${error.message}", error)
             return
         }
 
         recorder = newRecorder
-        outputFile = file
+        peak.set(0)
+        reader = Thread({ readSamples(newRecorder) }, "SoundMeter").also { it.start() }
         handler = Handler(Looper.getMainLooper()).also {
             it.postDelayed(tick, SAMPLE_INTERVAL_MS)
         }
@@ -133,12 +126,52 @@ class SoundPlugin : Plugin() {
         super.handleOnDestroy()
     }
 
-    @Suppress("DEPRECATION")
-    private fun createRecorder(): MediaRecorder {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(context)
-        } else {
-            MediaRecorder()
+    // The permission is checked in start() through Capacitor's permission state.
+    @SuppressLint("MissingPermission")
+    private fun createRecorder(): AudioRecord {
+        val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL, ENCODING)
+        if (minBuffer <= 0) {
+            throw IllegalStateException("The microphone does not support 16-bit mono audio at $SAMPLE_RATE Hz.")
+        }
+
+        // At least one tick of audio, so a slow reader never drops samples between ticks.
+        val bytesPerTick = (SAMPLE_RATE * SAMPLE_INTERVAL_MS / 1000).toInt() * 2
+        val newRecorder = AudioRecord(
+            MediaRecorder.AudioSource.MIC,
+            SAMPLE_RATE,
+            CHANNEL,
+            ENCODING,
+            maxOf(minBuffer, bytesPerTick)
+        )
+
+        try {
+            if (newRecorder.state != AudioRecord.STATE_INITIALIZED) {
+                throw IllegalStateException("The microphone could not be opened.")
+            }
+            newRecorder.startRecording()
+            if (newRecorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+                throw IllegalStateException("The microphone is in use by another app.")
+            }
+        } catch (error: Exception) {
+            newRecorder.release()
+            throw error
+        }
+
+        return newRecorder
+    }
+
+    // Runs on its own thread: reads PCM into memory and keeps only the peak. Nothing is written to disk.
+    private fun readSamples(source: AudioRecord) {
+        val buffer = ShortArray(READ_CHUNK_FRAMES)
+        while (!Thread.currentThread().isInterrupted) {
+            val count = try {
+                source.read(buffer, 0, buffer.size)
+            } catch (_: Exception) {
+                break
+            }
+            if (count < 0) break
+            val samplePeak = SoundMath.peak(buffer, count)
+            peak.accumulateAndGet(samplePeak) { current, next -> maxOf(current, next) }
         }
     }
 
@@ -148,10 +181,20 @@ class SoundPlugin : Plugin() {
 
         val current = recorder
         recorder = null
+        val currentReader = reader
+        reader = null
+
         if (current != null) {
+            currentReader?.interrupt()
             try {
+                // Unblocks a pending read() so the reader thread can finish.
                 current.stop()
             } catch (_: Exception) {
+            }
+            try {
+                currentReader?.join(READER_JOIN_MS)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
             try {
                 current.release()
@@ -159,8 +202,7 @@ class SoundPlugin : Plugin() {
             }
         }
 
-        outputFile?.delete()
-        outputFile = null
+        peak.set(0)
     }
 
     private fun permissionStatus(state: PermissionState): JSObject {
