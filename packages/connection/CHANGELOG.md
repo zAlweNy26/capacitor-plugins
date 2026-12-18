@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-connection@1.2.0...capacitor-connection@1.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **connection:** drop READ_PHONE_STATE permission ([ad56d1e](https://github.com/zAlweNy26/capacitor-plugins/commit/ad56d1e8e3b0aaf6e97392eb32cad8bd6332eaf7))
+  Removed from the plugin's permission group and manifest. Per-SIM details that need it are left out unless the app requests it.
+
+
 ## [1.2.0](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-connection@1.1.0...capacitor-connection@1.2.0) (2026-12-13)
 
 
