@@ -1,4 +1,4 @@
-export type CameraFacing = 'back' | 'front' | 'external' | 'unknown';
+export type CameraFacing = 'back' | 'front' | 'external' | 'unknown'
 
 /**
  * Represents a resolution supported by a camera.
@@ -7,11 +7,11 @@ export interface CameraResolution {
   /**
    * The width in pixels.
    */
-  width: number;
+  width: number
   /**
    * The height in pixels.
    */
-  height: number;
+  height: number
 }
 
 /**
@@ -21,13 +21,13 @@ export interface CameraVideoResolution extends CameraResolution {
   /**
    * The highest supported frame rate for this resolution, in frames per second.
    */
-  maxFrameRate?: number;
+  maxFrameRate?: number
 }
 
 /**
  * Represents the supported hardware level of a camera.
  */
-export type CameraHardwareLevel = 'legacy' | 'limited' | 'full' | 'level_3' | 'external' | 'unknown';
+export type CameraHardwareLevel = 'legacy' | 'limited' | 'full' | 'level_3' | 'external' | 'unknown'
 
 /**
  * Represents the advanced capabilities reported by a camera.
@@ -36,19 +36,19 @@ export interface CameraCapabilities {
   /**
    * Whether manual sensor controls are supported.
    */
-  manualSensor?: boolean;
+  manualSensor?: boolean
   /**
    * Whether RAW image capture is supported.
    */
-  raw?: boolean;
+  raw?: boolean
   /**
    * Whether depth output is supported.
    */
-  depth?: boolean;
+  depth?: boolean
   /**
    * Whether high-resolution output sizes are available.
    */
-  highResolution?: boolean;
+  highResolution?: boolean
 }
 
 /**
@@ -59,41 +59,41 @@ export interface CameraSensorDetails {
    * The physical size of the sensor in millimetres.
    */
   physicalSizeMm?: {
-    width: number;
-    height: number;
-  };
+    width: number
+    height: number
+  }
   /**
    * The pixel array size in pixels.
    */
-  pixelArraySize?: CameraResolution;
+  pixelArraySize?: CameraResolution
   /**
    * The pre-correction active array size in pixels.
    */
-  activeArraySize?: CameraResolution;
+  activeArraySize?: CameraResolution
   /**
    * The sensor orientation in degrees.
    */
-  orientationDegrees?: number;
+  orientationDegrees?: number
   /**
    * The available focal lengths in millimetres.
    */
-  focalLengthsMm?: number[];
+  focalLengthsMm?: number[]
   /**
    * The available aperture f-numbers.
    */
-  apertures?: number[];
+  apertures?: number[]
   /**
    * The minimum focus distance in dioptres.
    */
-  minFocusDistanceDiopters?: number;
+  minFocusDistanceDiopters?: number
   /**
    * The supported hardware level.
    */
-  hardwareLevel?: CameraHardwareLevel;
+  hardwareLevel?: CameraHardwareLevel
   /**
    * The advanced capabilities supported by the camera.
    */
-  capabilities?: CameraCapabilities;
+  capabilities?: CameraCapabilities
 }
 
 /**
@@ -103,63 +103,63 @@ export interface CameraDevice {
   /**
    * The platform-specific identifier of the camera.
    */
-  id: string;
+  id: string
   /**
    * The direction the camera faces.
    */
-  facing: CameraFacing;
+  facing: CameraFacing
   /**
    * The maximum supported photo resolution.
    */
-  maxPhotoResolution?: CameraResolution;
+  maxPhotoResolution?: CameraResolution
   /**
    * The maximum supported video resolution.
    */
-  maxVideoResolution?: CameraResolution;
+  maxVideoResolution?: CameraResolution
   /**
    * The supported photo resolutions, sorted from largest to smallest.
    */
-  photoResolutions?: CameraResolution[];
+  photoResolutions?: CameraResolution[]
   /**
    * The supported video resolutions, sorted from largest to smallest.
    */
-  videoResolutions?: CameraVideoResolution[];
+  videoResolutions?: CameraVideoResolution[]
   /**
    * Whether the camera has a flash.
    */
-  flashAvailable?: boolean;
+  flashAvailable?: boolean
   /**
    * Whether the camera has a torch.
    */
-  torchAvailable?: boolean;
+  torchAvailable?: boolean
   /**
    * The minimum supported zoom factor.
    */
-  minZoom?: number;
+  minZoom?: number
   /**
    * The maximum supported zoom factor.
    */
-  maxZoom?: number;
+  maxZoom?: number
   /**
    * Whether optical image stabilisation is supported.
    */
-  opticalStabilization?: boolean;
+  opticalStabilization?: boolean
   /**
    * Whether video stabilisation is supported.
    */
-  videoStabilization?: boolean;
+  videoStabilization?: boolean
   /**
    * Whether HDR video capture is supported.
    */
-  videoHdr?: boolean;
+  videoHdr?: boolean
   /**
    * The identifiers of the physical cameras backing a logical or virtual camera.
    */
-  physicalCameraIds?: string[];
+  physicalCameraIds?: string[]
   /**
    * Sensor and optics details. Only reported on Android.
    */
-  sensor?: CameraSensorDetails;
+  sensor?: CameraSensorDetails
 }
 
 /**
@@ -169,7 +169,7 @@ export interface CameraInfoResult {
   /**
    * The list of cameras available on the device.
    */
-  cameras: CameraDevice[];
+  cameras: CameraDevice[]
 }
 
 /**
@@ -181,5 +181,5 @@ export interface CameraInfoPlugin {
    *
    * @returns {Promise<CameraInfoResult>} A promise that resolves with the available cameras.
    */
-  getInfos: () => Promise<CameraInfoResult>;
+  getInfos: () => Promise<CameraInfoResult>
 }
