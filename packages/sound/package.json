@@ -20,8 +20,8 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.mts",
   "files": [
+    "DanyalweCapacitorSound.podspec",
     "Package.swift",
-    "Sound.podspec",
     "android/",
     "dist/",
     "ios/"

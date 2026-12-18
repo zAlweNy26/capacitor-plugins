@@ -20,7 +20,7 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.mts",
   "files": [
-    "Battery.podspec",
+    "DanyalweCapacitorBattery.podspec",
     "Package.swift",
     "android/",
     "dist/",

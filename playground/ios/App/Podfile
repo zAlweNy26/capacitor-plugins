@@ -10,10 +10,10 @@ install! 'cocoapods', :disable_input_output_paths => true
 
 def capacitor_pods
   pod 'Capacitor', :path => '../../../node_modules/.bun/@capacitor+ios@9.2.0+63aee74c24dee1b8/node_modules/@capacitor/ios'
-  pod 'Battery', :path => '../../../packages/battery'
-  pod 'Sensors', :path => '../../../packages/sensors'
-  pod 'Systeminfo', :path => '../../../packages/systeminfo'
-  pod 'Connection', :path => '../../../packages/connection'
+  pod 'DanyalweCapacitorBattery', :path => '../../../packages/battery'
+  pod 'DanyalweCapacitorSensors', :path => '../../../packages/sensors'
+  pod 'DanyalweCapacitorSysteminfo', :path => '../../../packages/systeminfo'
+  pod 'DanyalweCapacitorConnection', :path => '../../../packages/connection'
 end
 
 target 'App' do

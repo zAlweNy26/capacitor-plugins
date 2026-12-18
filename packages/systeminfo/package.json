@@ -20,8 +20,8 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.mts",
   "files": [
+    "DanyalweCapacitorSysteminfo.podspec",
     "Package.swift",
-    "Systeminfo.podspec",
     "android/",
     "dist/",
     "ios/"
