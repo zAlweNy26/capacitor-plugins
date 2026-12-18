@@ -13,10 +13,7 @@ import com.getcapacitor.annotation.Permission
     permissions = [
         Permission(
             alias = "connection",
-            strings = arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.READ_PHONE_STATE
-            )
+            strings = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         )
     ]
 )

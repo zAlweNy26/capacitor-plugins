@@ -65,6 +65,11 @@ npx cap sync
 
 ⚠️: Limited or approximate value; see the platform notes.
 
+## Android notes
+
+- The plugin declares `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE` and `ACCESS_FINE_LOCATION`. The `connection` permission group requests only `ACCESS_FINE_LOCATION`, which Android requires to read Wi-Fi details such as the SSID.
+- The plugin does not declare or request `READ_PHONE_STATE`. Data that needs it is read in a `try`/`catch` and left out when the permission is missing: per-SIM subscription details (the first slot falls back to `TelephonyManager` values) and `network.cellular.generation`. An app that needs these fields can declare and request `READ_PHONE_STATE` itself.
+
 ## iOS notes
 
 - Uses only public iOS 15+ APIs: `NWPathMonitor` (Network framework), `CTTelephonyNetworkInfo` (CoreTelephony) and `getifaddrs`/`if_data` (Darwin). No private APIs or entitlements are required, and no `Info.plist` keys are needed.

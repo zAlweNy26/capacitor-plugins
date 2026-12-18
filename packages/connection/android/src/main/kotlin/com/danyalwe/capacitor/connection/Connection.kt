@@ -1,5 +1,6 @@
 package com.danyalwe.capacitor.connection
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -172,6 +173,8 @@ class Connection(
         return sims
     }
 
+    // READ_PHONE_STATE is not requested by the plugin; the SecurityException is caught below.
+    @SuppressLint("MissingPermission")
     private fun getSubscriptions(): List<SubscriptionInfo> {
         val subscriptionManager = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? SubscriptionManager
             ?: return emptyList()
@@ -345,6 +348,8 @@ class Connection(
         }
     }
 
+    // READ_PHONE_STATE is not requested by the plugin; the SecurityException is caught below.
+    @SuppressLint("MissingPermission")
     private fun getCellularGeneration(): String? {
         val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
             ?: return null
