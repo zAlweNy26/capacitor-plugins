@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sound@0.1.0...capacitor-sound@0.1.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **sound:** measure level in memory, write no audio file ([1f8503c](https://github.com/zAlweNy26/capacitor-plugins/commit/1f8503cb013d90167a614d4d32643915de53d7bd))
+  Android: AudioRecord instead of MediaRecorder. iOS: AVAudioEngine tap instead of AVAudioRecorder. Public API unchanged.
+
+
 ## 0.1.0 (2026-12-18)
 
 
