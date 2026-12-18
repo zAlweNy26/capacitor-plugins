@@ -1,6 +1,6 @@
 {
   "name": "@danyalwe/capacitor-camera",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Capacitor plugin for camera resolution information",
   "author": "zAlweNy26",
   "license": "MIT",
