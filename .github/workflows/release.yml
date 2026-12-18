@@ -1,14 +1,17 @@
 name: Release
 
+# A tag push publishes only that package. Main pushes no longer scan every tag, so a
+# version is never sent twice: npm may stage the first upload and reject the second.
+# Run it by hand to retry every tagged version that is not on npm yet.
 on:
   push:
-    branches: [main]
     tags:
       - 'capacitor-*@*'
   workflow_dispatch:
 
+# One queue per tag. A shared queue keeps one pending run and cancels the others.
 concurrency:
-  group: release
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -32,12 +35,19 @@ jobs:
           set -euo pipefail
           RELEASES=/tmp/releases.txt
           : > "$RELEASES"
+          ONLY_TAG=""
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            ONLY_TAG=$GITHUB_REF_NAME
+          fi
           for PKG_DIR in packages/*/; do
             FOLDER=${PKG_DIR%/}
             FOLDER=${FOLDER##*/}
             NAME=$(node -p "require('./${PKG_DIR}package.json').name")
             VERSION=$(node -p "require('./${PKG_DIR}package.json').version")
             TAG="capacitor-${FOLDER}@${VERSION}"
+            if [ -n "$ONLY_TAG" ] && [ "$TAG" != "$ONLY_TAG" ]; then
+              continue
+            fi
             if ! git rev-parse --verify --quiet "refs/tags/${TAG}" >/dev/null; then
               echo "Skipping ${NAME}: tag ${TAG} does not exist"
               continue
@@ -48,6 +58,10 @@ jobs:
             fi
             echo "${FOLDER} ${NAME} ${VERSION} ${TAG}" >> "$RELEASES"
           done
+          if [ -n "$ONLY_TAG" ] && [ ! -s "$RELEASES" ]; then
+            echo "::error::Tag ${ONLY_TAG} does not match a package version on main"
+            exit 1
+          fi
           if [ -s "$RELEASES" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
