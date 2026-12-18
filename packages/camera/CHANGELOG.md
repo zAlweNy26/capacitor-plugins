@@ -1,6 +1,15 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## 0.1.0 (2026-12-18)
+
+
+### Features
+
+* **camera:** add camera info plugin ([59cce55](https://github.com/zAlweNy26/capacitor-plugins/commit/59cce55a376d85d184a386411e12549c27fbc614))
+  Add @danyalwe/capacitor-camera with Android, iOS, and web implementations for camera resolutions, features, and sensor metadata, plus tests, docs, and playground support.
+
 
 ## 0.1.0
 
