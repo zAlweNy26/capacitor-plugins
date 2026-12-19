@@ -25,8 +25,8 @@ class SystemInfo(
         val hdd = SystemProperties.getStorageSpace(Environment.getDataDirectory())
         content.put("usedHDD", hdd.second - hdd.first)
 
-        val sd = SystemProperties.getStorageSpace(Environment.getExternalStorageDirectory())
-        content.put("usedSD", sd.second - sd.first)
+        val sd = SystemProperties.removableStorageDir(context)?.let { SystemProperties.getStorageSpace(it) }
+        content.put("usedSD", sd?.let { it.second - it.first } ?: 0L)
 
         // val usedCPU = 0
         // content.put("usedCPU", usedCPU)
@@ -71,7 +71,9 @@ class SystemInfo(
         content.put("totalCores", Runtime.getRuntime().availableProcessors())
         content.put("totalRAM", SystemProperties.getMemoryInfo(context).totalMem)
         content.put("totalHDD", SystemProperties.getStorageSpace(Environment.getDataDirectory()).second)
-        content.put("totalSD", SystemProperties.getStorageSpace(Environment.getExternalStorageDirectory()).second)
+        SystemProperties.removableStorageDir(context)?.let { dir ->
+            content.put("totalSD", SystemProperties.getStorageSpace(dir).second)
+        }
 
         installedFeatures.forEach { i -> featuresMap[i]?.let { features.put(it) } }
         content.put("features", features)

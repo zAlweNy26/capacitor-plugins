@@ -3,6 +3,7 @@ package com.danyalwe.capacitor.systeminfo
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import android.os.Environment
 import android.os.StatFs
 import android.util.Log
 import java.io.BufferedReader
@@ -53,6 +54,18 @@ object SystemProperties {
         val free = statsFs.availableBlocksLong * statsFs.blockSizeLong
         return Pair(free, total)
     }
+
+    fun findRemovableStorageDir(
+        dirs: List<File?>,
+        isRemovable: (File) -> Boolean,
+        isMounted: (File) -> Boolean,
+    ): File? = dirs.firstOrNull { dir -> dir != null && isRemovable(dir) && isMounted(dir) }
+
+    fun removableStorageDir(context: Context): File? = findRemovableStorageDir(
+        context.getExternalFilesDirs(null).toList(),
+        { Environment.isExternalStorageRemovable(it) },
+        { Environment.getExternalStorageState(it) == Environment.MEDIA_MOUNTED },
+    )
 
     fun getCPUModel(): String {
         val cpuInfo = readSystemFile("/proc/cpuinfo")
