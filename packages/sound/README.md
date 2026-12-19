@@ -62,7 +62,7 @@ await listener.remove()
 ## Platform notes
 
 - Readings are relative and uncalibrated: `amplitude` is a peak value scaled to `0–32767`, and `decibels` is calculated as `20 * log10(amplitude / 2700)`. Negative values are expected for very quiet sounds. This is not a calibrated SPL meter.
-- `soundLevel` events are emitted every 250 ms while the meter is running. Events with non-finite decibel values, such as silence, are skipped.
+- `soundLevel` events are emitted every 250 ms while the meter is running, or at the `interval` passed to `start()` (50 ms to 5 s). Events with non-finite decibel values, such as silence, are skipped.
 - Android reads 16-bit mono PCM from the microphone with `AudioRecord` at 44.1 kHz into memory and reports the peak sample since the last event. No audio is written to disk.
 - iOS reads the microphone with an `AVAudioEngine` input tap into memory and scales the peak sample since the last event to the same `0–32767` range. No audio is written to disk. The meter restarts itself after an audio route change, such as plugging in headphones.
 - Web requires a secure context and microphone permission through `getUserMedia`. `start()` rejects with a clear error when microphone or Web Audio APIs are unavailable.
@@ -73,7 +73,7 @@ await listener.remove()
 
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
-* [`start()`](#start)
+* [`start(...)`](#start)
 * [`stop()`](#stop)
 * [`addListener('soundLevel', ...)`](#addlistenersoundlevel-)
 * [`removeAllListeners()`](#removealllisteners)
@@ -111,13 +111,18 @@ Request microphone permission if it has not been granted yet.
 --------------------
 
 
-### start()
+### start(...)
 
 ```typescript
-start() => Promise<void>
+start(options?: SoundStartOptions | undefined) => Promise<void>
 ```
 
-Start capturing microphone sound levels and emit `soundLevel` events every 250 ms.
+Start capturing microphone sound levels and emit `soundLevel` events at the chosen interval.
+A call while the meter runs is ignored: stop it first to change the interval.
+
+| Param         | Type                                                            |
+| ------------- | --------------------------------------------------------------- |
+| **`options`** | <code><a href="#soundstartoptions">SoundStartOptions</a></code> |
 
 --------------------
 
@@ -177,6 +182,13 @@ Remove all listeners and stop capturing sound levels.
 | Prop         | Type                                      |
 | ------------ | ----------------------------------------- |
 | **`remove`** | <code>() =&gt; Promise&lt;void&gt;</code> |
+
+
+#### SoundStartOptions
+
+| Prop           | Type                | Description                                                                                                           |
+| -------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **`interval`** | <code>number</code> | Milliseconds between `soundLevel` events, kept between 50 and 5000. Default: 250. Each event carries the peak since the previous one. |
 
 
 #### SoundLevel

@@ -18,13 +18,12 @@ import com.getcapacitor.annotation.PermissionCallback
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val MICROPHONE_ALIAS = "microphone"
-private const val SAMPLE_INTERVAL_MS = 250L
 private const val SAMPLE_RATE = 44100
 private const val CHANNEL = AudioFormat.CHANNEL_IN_MONO
 private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
 private const val READER_JOIN_MS = 500L
 
-// About 23 ms of audio per read, so every 250 ms tick sees fresh samples.
+// About 23 ms of audio per read, so even a 50 ms tick sees fresh samples.
 private const val READ_CHUNK_FRAMES = 1024
 
 @CapacitorPlugin(
@@ -40,6 +39,7 @@ class SoundPlugin : Plugin() {
     private var recorder: AudioRecord? = null
     private var reader: Thread? = null
     private var handler: Handler? = null
+    private var intervalMs = SoundMath.intervalMs(null)
 
     // Highest sample since the last tick, like MediaRecorder.getMaxAmplitude().
     private val peak = AtomicInteger(0)
@@ -61,7 +61,7 @@ class SoundPlugin : Plugin() {
                 notifyListeners("soundLevel", data, true)
             }
 
-            handler?.postDelayed(this, SAMPLE_INTERVAL_MS)
+            handler?.postDelayed(this, intervalMs)
         }
     }
 
@@ -99,6 +99,7 @@ class SoundPlugin : Plugin() {
             return
         }
 
+        intervalMs = SoundMath.intervalMs(call.getInt("interval"))
         val newRecorder = try {
             createRecorder()
         } catch (error: Exception) {
@@ -110,7 +111,7 @@ class SoundPlugin : Plugin() {
         peak.set(0)
         reader = Thread({ readSamples(newRecorder) }, "SoundMeter").also { it.start() }
         handler = Handler(Looper.getMainLooper()).also {
-            it.postDelayed(tick, SAMPLE_INTERVAL_MS)
+            it.postDelayed(tick, intervalMs)
         }
         call.resolve()
     }
@@ -135,7 +136,7 @@ class SoundPlugin : Plugin() {
         }
 
         // At least one tick of audio, so a slow reader never drops samples between ticks.
-        val bytesPerTick = (SAMPLE_RATE * SAMPLE_INTERVAL_MS / 1000).toInt() * 2
+        val bytesPerTick = (SAMPLE_RATE * intervalMs / 1000).toInt() * 2
         val newRecorder = AudioRecord(
             MediaRecorder.AudioSource.MIC,
             SAMPLE_RATE,

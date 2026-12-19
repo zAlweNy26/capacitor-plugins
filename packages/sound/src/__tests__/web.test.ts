@@ -2,7 +2,7 @@ import type { PermissionState } from '@capacitor/core'
 import type { SoundLevel } from '../definitions'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { amplitudeToDecibels, peakToAmplitude, SoundWeb } from '../web'
+import { amplitudeToDecibels, peakToAmplitude, sampleInterval, SoundWeb } from '../web'
 
 class FakeTrack {
   stop = vi.fn()
@@ -146,6 +146,35 @@ describe('sound web', () => {
     expect(listener).toHaveBeenCalledTimes(2)
     expect(stream.tracks[0]!.stop).toHaveBeenCalled()
     expect(context.close).toHaveBeenCalled()
+  })
+
+  it('keeps the reading interval between 50 ms and 5 s, 250 ms by default', () => {
+    expect(sampleInterval()).toBe(250)
+    expect(sampleInterval(Number.NaN)).toBe(250)
+    expect(sampleInterval(100)).toBe(100)
+    expect(sampleInterval(120.4)).toBe(120)
+    expect(sampleInterval(10)).toBe(50)
+    expect(sampleInterval(60_000)).toBe(5000)
+  })
+
+  it('emits a sound level at the interval passed to start', async () => {
+    vi.useFakeTimers()
+    setupNavigator('granted')
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    const plugin = new SoundWeb()
+    const listener = vi.fn()
+    await plugin.addListener('soundLevel', listener)
+
+    await plugin.start({ interval: 10 })
+    FakeAudioContext.instances[0]!.analyser.samples[0] = 0.5
+
+    await vi.advanceTimersByTimeAsync(49)
+    expect(listener).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(listener).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(50)
+    expect(listener).toHaveBeenCalledTimes(2)
+    await plugin.stop()
   })
 
   it('skips non-finite readings when the input is silent', async () => {

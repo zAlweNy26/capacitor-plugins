@@ -22,6 +22,14 @@ export interface SoundLevel {
   timestamp: number
 }
 
+export interface SoundStartOptions {
+  /**
+   * Milliseconds between `soundLevel` events, kept between 50 and 5000. Default: 250.
+   * Each event carries the peak since the previous one.
+   */
+  interval?: number
+}
+
 export interface SoundPlugin {
   /**
    * Check the current microphone permission state.
@@ -32,9 +40,10 @@ export interface SoundPlugin {
    */
   requestPermissions: () => Promise<SoundPermissionStatus>
   /**
-   * Start capturing microphone sound levels and emit `soundLevel` events every 250 ms.
+   * Start capturing microphone sound levels and emit `soundLevel` events at the chosen interval.
+   * A call while the meter runs is ignored: stop it first to change the interval.
    */
-  start: () => Promise<void>
+  start: (options?: SoundStartOptions) => Promise<void>
   /**
    * Stop capturing microphone sound levels and release audio resources.
    */

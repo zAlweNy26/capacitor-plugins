@@ -18,6 +18,15 @@ enum SoundError: LocalizedError {
 enum SoundCalculator {
     private static let maxAmplitude = 32767.0
     private static let referenceAmplitude = 2700.0
+    private static let defaultIntervalMs = 250
+    private static let minIntervalMs = 50
+    private static let maxIntervalMs = 5000
+
+    /// Seconds between readings: the requested milliseconds kept between 50 ms and 5 s, else 250 ms.
+    static func interval(milliseconds: Int?) -> TimeInterval {
+        let value = milliseconds.map { min(maxIntervalMs, max(minIntervalMs, $0)) } ?? defaultIntervalMs
+        return TimeInterval(value) / 1000
+    }
 
     /// Largest absolute sample, where 1.0 is full scale.
     static func peak<Samples: Sequence>(of samples: Samples) -> Float where Samples.Element == Float {
@@ -46,7 +55,8 @@ enum SoundCalculator {
 }
 
 @objc public class Sound: NSObject {
-    private static let tapBufferSize: AVAudioFrameCount = 4096
+    // About 21 ms at 48 kHz, so even a 50 ms tick sees fresh samples. iOS treats it as a hint.
+    private static let tapBufferSize: AVAudioFrameCount = 1024
 
     private let notify: (String, [String: Any]) -> Void
     private var engine: AVAudioEngine?
@@ -74,7 +84,7 @@ enum SoundCalculator {
         }
     }
 
-    func start() throws {
+    func start(interval: TimeInterval) throws {
         if engine != nil { return }
 
         let session = AVAudioSession.sharedInstance()
@@ -110,7 +120,7 @@ enum SoundCalculator {
             self?.restart()
         }
 
-        let newTimer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+        let newTimer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             self?.tick()
         }
         RunLoop.main.add(newTimer, forMode: .common)

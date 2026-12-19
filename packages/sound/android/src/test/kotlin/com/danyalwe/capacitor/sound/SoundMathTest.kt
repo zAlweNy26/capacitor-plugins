@@ -39,6 +39,23 @@ class SoundMathTest {
     }
 
     @Test
+    fun intervalDefaultsTo250Milliseconds() {
+        assertEquals(250L, SoundMath.intervalMs(null))
+    }
+
+    @Test
+    fun intervalKeepsAValueInsideTheLimits() {
+        assertEquals(100L, SoundMath.intervalMs(100))
+    }
+
+    @Test
+    fun intervalIsClampedBetween50MillisecondsAnd5Seconds() {
+        assertEquals(50L, SoundMath.intervalMs(10))
+        assertEquals(50L, SoundMath.intervalMs(-1))
+        assertEquals(5000L, SoundMath.intervalMs(60000))
+    }
+
+    @Test
     fun peakOfNoSamplesIsZero() {
         assertEquals(0, SoundMath.peak(shortArrayOf(), 0))
         assertEquals(0, SoundMath.peak(shortArrayOf(5), -1))

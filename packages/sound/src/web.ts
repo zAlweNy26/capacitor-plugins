@@ -1,11 +1,13 @@
 import type { PermissionState } from '@capacitor/core'
-import type { SoundLevel, SoundPermissionStatus, SoundPlugin } from './definitions'
+import type { SoundLevel, SoundPermissionStatus, SoundPlugin, SoundStartOptions } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 
 const MAX_AMPLITUDE = 32767
 const REFERENCE_AMPLITUDE = 2700
-const SAMPLE_INTERVAL_MS = 250
+const DEFAULT_INTERVAL_MS = 250
+const MIN_INTERVAL_MS = 50
+const MAX_INTERVAL_MS = 5000
 
 interface PermissionStatusLike {
   state: PermissionState
@@ -66,6 +68,11 @@ export function peakToAmplitude(peak: number): number {
   return Math.round(clamped * MAX_AMPLITUDE)
 }
 
+export function sampleInterval(interval?: number): number {
+  if (interval === undefined || !Number.isFinite(interval)) return DEFAULT_INTERVAL_MS
+  return Math.min(MAX_INTERVAL_MS, Math.max(MIN_INTERVAL_MS, Math.round(interval)))
+}
+
 function getAudioContextConstructor(): AudioContextConstructor | undefined {
   return globalObject.AudioContext ?? globalObject.webkitAudioContext
 }
@@ -101,7 +108,7 @@ export class SoundWeb extends WebPlugin implements SoundPlugin {
     }
   }
 
-  async start(): Promise<void> {
+  async start(options?: SoundStartOptions): Promise<void> {
     if (this.timer) return
 
     const mediaDevices = globalObject.navigator?.mediaDevices
@@ -144,7 +151,7 @@ export class SoundWeb extends WebPlugin implements SoundPlugin {
           timestamp: Date.now(),
         }
         this.notifyListeners('soundLevel', event, true)
-      }, SAMPLE_INTERVAL_MS)
+      }, sampleInterval(options?.interval))
 
       for (const track of stream.getTracks()) {
         track.addEventListener?.('ended', () => {

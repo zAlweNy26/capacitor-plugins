@@ -28,6 +28,13 @@ final class SoundTests: XCTestCase {
         XCTAssertNil(SoundCalculator.decibels(amplitude: 0))
     }
 
+    func testIntervalIsClampedAndDefaultsTo250Milliseconds() {
+        XCTAssertEqual(SoundCalculator.interval(milliseconds: nil), 0.25, accuracy: 1e-9)
+        XCTAssertEqual(SoundCalculator.interval(milliseconds: 100), 0.1, accuracy: 1e-9)
+        XCTAssertEqual(SoundCalculator.interval(milliseconds: 10), 0.05, accuracy: 1e-9)
+        XCTAssertEqual(SoundCalculator.interval(milliseconds: 60000), 5, accuracy: 1e-9)
+    }
+
     func testPermissionStateMapping() {
         XCTAssertEqual(Sound.permissionState(from: .granted), "granted")
         XCTAssertEqual(Sound.permissionState(from: .denied), "denied")

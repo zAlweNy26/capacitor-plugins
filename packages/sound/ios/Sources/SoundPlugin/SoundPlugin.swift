@@ -29,7 +29,7 @@ public class SoundPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func start(_ call: CAPPluginCall) {
         do {
-            try implementation.start()
+            try implementation.start(interval: SoundCalculator.interval(milliseconds: call.getInt("interval")))
             call.resolve()
         } catch {
             call.reject(error.localizedDescription)
