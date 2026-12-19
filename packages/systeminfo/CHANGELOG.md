@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.3](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-systeminfo@1.2.2...capacitor-systeminfo@1.2.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **android:** report the SD card only when a removable volume is mounted ([1d23831](https://github.com/zAlweNy26/capacitor-plugins/commit/1d238318a9ef35e79735f13ebd812d6208e809d5))
+
+
 ## [1.2.2](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-systeminfo@1.2.1...capacitor-systeminfo@1.2.2) (2026-12-18)
 
 
