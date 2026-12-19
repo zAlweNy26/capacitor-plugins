@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.3](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sound@0.1.2...capacitor-sound@0.1.3) (2026-12-19)
+
+
+### Features
+
+* **sound:** let start() take the interval between readings ([e6d7134](https://github.com/zAlweNy26/capacitor-plugins/commit/e6d7134fb7a9c52ff6bb85497c398401c27ad71f))
+
+
 ## [0.1.2](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-sound@0.1.1...capacitor-sound@0.1.2) (2026-12-18)
 
 

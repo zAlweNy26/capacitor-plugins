@@ -1,6 +1,6 @@
 {
   "name": "@danyalwe/capacitor-sound",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Capacitor plugin for microphone sound level monitoring",
   "author": "zAlweNy26",
   "license": "MIT",
