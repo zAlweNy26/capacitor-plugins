@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.2](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-camera@0.1.1...capacitor-camera@0.1.2) (2026-12-20)
+
+
+### Features
+
+* **camera:** add setTorch to switch a camera torch on and off ([9c1c070](https://github.com/zAlweNy26/capacitor-plugins/commit/9c1c070005966f2fbd8af6d59a5d958ef3339197))
+  Android uses CameraManager.setTorchMode, iOS the AVCaptureDevice torch
+  mode at full level. Rejects with unavailable when there is no usable
+  torch and failed when the device refuses. Web rejects as unimplemented.
+
+
 ## [0.1.1](https://github.com/zAlweNy26/capacitor-plugins/compare/capacitor-camera@0.1.0...capacitor-camera@0.1.1) (2026-12-18)
 
 
