@@ -173,6 +173,20 @@ export interface CameraInfoResult {
 }
 
 /**
+ * Options for switching the torch of a camera.
+ */
+export interface TorchOptions {
+  /**
+   * The `id` of the camera, as returned by `getInfos`.
+   */
+  id: string
+  /**
+   * Whether the torch should be on.
+   */
+  enabled: boolean
+}
+
+/**
  * Interface for the Camera Info plugin.
  */
 export interface CameraInfoPlugin {
@@ -182,4 +196,13 @@ export interface CameraInfoPlugin {
    * @returns {Promise<CameraInfoResult>} A promise that resolves with the available cameras.
    */
   getInfos: () => Promise<CameraInfoResult>
+  /**
+   * Switch the torch of a camera on or off. It stays on until it is switched off,
+   * the app is closed or another app takes the camera.
+   * Rejects with code `unavailable` when the camera has no usable torch (on iOS also when it is too hot),
+   * and `failed` when the device refuses. Web rejects with `UNIMPLEMENTED`.
+   *
+   * @param {TorchOptions} options The camera and the wanted torch state.
+   */
+  setTorch: (options: TorchOptions) => Promise<void>
 }

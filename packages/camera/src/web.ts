@@ -1,4 +1,4 @@
-import type { CameraInfoPlugin, CameraInfoResult } from './definitions'
+import type { CameraInfoPlugin, CameraInfoResult, TorchOptions } from './definitions'
 
 import { WebPlugin } from '@capacitor/core'
 
@@ -36,5 +36,9 @@ export class CameraInfoWeb extends WebPlugin implements CameraInfoPlugin {
     catch {
       return { cameras: [] }
     }
+  }
+
+  async setTorch(_options: TorchOptions): Promise<void> {
+    throw this.unimplemented('setTorch is only available on Android and iOS.')
   }
 }

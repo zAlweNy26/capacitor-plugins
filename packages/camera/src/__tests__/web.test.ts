@@ -43,4 +43,10 @@ describe('cameraInfoWeb', () => {
 
     await expect(plugin.getInfos()).resolves.toEqual({ cameras: [] })
   })
+
+  it('rejects the torch, which browsers cannot switch on', async () => {
+    const plugin = new CameraInfoWeb()
+
+    await expect(plugin.setTorch({ id: 'rear', enabled: true })).rejects.toMatchObject({ code: 'UNIMPLEMENTED' })
+  })
 })

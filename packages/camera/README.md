@@ -43,11 +43,13 @@ for (const camera of cameras) {
 | Name     | Android | iOS | Web |
 | :------- | :------ | :-- | :-- |
 | getInfos | ✅      | ✅  | ✅  |
+| setTorch | ✅      | ✅  | ❌  |
 
 ## Platform notes
 
 - Android queries `CameraManager` and `CameraCharacteristics` without requiring the `CAMERA` permission. Photo resolutions include both regular and high-resolution JPEG output sizes; video resolutions use the `MediaRecorder` output sizes with their maximum frame rates. Flash, zoom, stabilisation, HDR video, logical/physical camera grouping, and sensor/optics details are populated when the device exposes them.
 - iOS uses `AVCaptureDevice.DiscoverySession` and inspects the device formats without starting a capture session or requiring camera permission. Photo resolutions use `supportedMaxPhotoDimensions` with a fallback to the format dimensions; video resolutions use the format dimensions with their maximum frame rates. Flash, torch, zoom range, stabilisation, HDR video, and constituent physical camera identifiers are included.
+- `setTorch` uses `CameraManager.setTorchMode` on Android (no `CAMERA` permission) and `AVCaptureDevice` torch mode on iOS, at full brightness. It rejects with code `unavailable` when the camera has no torch, or on iOS while the torch is too hot, and with `failed` when the device refuses (for example, another app is using the camera). Web rejects with `UNIMPLEMENTED`.
 - Web can only enumerate `videoinput` devices via `navigator.mediaDevices.enumerateDevices()`. Browsers do not expose supported camera resolutions or metadata without opening a stream, so web entries have `facing: 'unknown'` and omit the resolution and metadata fields.
 
 ## API
@@ -145,6 +147,16 @@ Represents the advanced capabilities reported by a camera.
 | **`raw`**            | <code>boolean</code> | Whether RAW image capture is supported.             |
 | **`depth`**          | <code>boolean</code> | Whether depth output is supported.                  |
 | **`highResolution`** | <code>boolean</code> | Whether high-resolution output sizes are available. |
+
+
+#### TorchOptions
+
+Options for switching the torch of a camera.
+
+| Prop          | Type                 | Description                                        |
+| ------------- | -------------------- | -------------------------------------------------- |
+| **`id`**      | <code>string</code>  | The `id` of the camera, as returned by `getInfos`. |
+| **`enabled`** | <code>boolean</code> | Whether the torch should be on.                    |
 
 
 ### Type Aliases
